@@ -1,0 +1,46 @@
+[train] 676 filas · columnas: Id, Category, Topic, Source, Headline, Text, Link
+[development] 295 filas · columnas: Id, Category, Topic, Source, Headline, Text, Link
+[test] 572 filas · columnas: ID, CATEGORY, TOPICS, SOURCE, HEADLINE, TEXT, LINK
+Modo --full: train + development (971) durante 18 épocas fijas.
+train 971 (falsas 480) · dev 295 (falsas 142) · test 572 (falsas 286)
+Vocabulario: 3000 términos (max 3000, minDf 2, bigramas false)
+
+============================
+Hi, looks like you are running TensorFlow.js in Node.js. To speed things up dramatically, install our node backend, visit https://github.com/tensorflow/tfjs-node for more details. 
+============================
+época  1 · loss 0.6897 acc 0.628 · val_loss 0.6561 val_acc 0.851
+época  2 · loss 0.6398 acc 0.822 · val_loss 0.5900 val_acc 0.902
+época  3 · loss 0.5708 acc 0.915 · val_loss 0.5149 val_acc 0.915
+época  4 · loss 0.4996 acc 0.909 · val_loss 0.4441 val_acc 0.932
+época  5 · loss 0.4298 acc 0.939 · val_loss 0.3803 val_acc 0.946
+época  6 · loss 0.3728 acc 0.947 · val_loss 0.3238 val_acc 0.959
+época  7 · loss 0.3242 acc 0.956 · val_loss 0.2780 val_acc 0.963
+época  8 · loss 0.2809 acc 0.967 · val_loss 0.2386 val_acc 0.976
+época  9 · loss 0.2502 acc 0.979 · val_loss 0.2056 val_acc 0.983
+época 10 · loss 0.2223 acc 0.985 · val_loss 0.1780 val_acc 0.993
+época 11 · loss 0.2016 acc 0.987 · val_loss 0.1536 val_acc 0.993
+época 12 · loss 0.1808 acc 0.989 · val_loss 0.1336 val_acc 0.993
+época 13 · loss 0.1623 acc 0.994 · val_loss 0.1169 val_acc 0.993
+época 14 · loss 0.1476 acc 0.996 · val_loss 0.1039 val_acc 0.997
+época 15 · loss 0.1376 acc 0.999 · val_loss 0.0920 val_acc 1.000
+época 16 · loss 0.1297 acc 0.998 · val_loss 0.0812 val_acc 1.000
+época 17 · loss 0.1203 acc 0.998 · val_loss 0.0732 val_acc 1.000
+época 18 · loss 0.1118 acc 1.000 · val_loss 0.0661 val_acc 1.000
+Mejor época: 18 (val_loss 0.0661) · 73.6 s
+
+Métricas en test: {
+  "n": 572,
+  "accuracy": 0.6538,
+  "precision": 0.7472,
+  "recall": 0.465,
+  "f1": 0.5733,
+  "confusion": {
+    "verdaderosPositivos": 133,
+    "verdaderosNegativos": 241,
+    "falsosPositivos": 45,
+    "falsosNegativos": 153
+  }
+}
+
+Exportado a public/model/: model.json 1.6 KB, weights.bin 375.3 KB, vocab.json 70.5 KB
+Recarga verificada con tf.loadLayersModel: diferencia máxima 0.00e+0

@@ -1,0 +1,48 @@
+{
+  "config": {
+    "maxSize": 5000,
+    "minDf": 2,
+    "bigrams": true,
+    "dropout": 0.5,
+    "units": 32,
+    "l2": 0.0001,
+    "lr": 0.001,
+    "epochs": 30,
+    "batchSize": 32,
+    "patience": 4,
+    "vocabSize": 5000
+  },
+  "mejorEpoca": 20,
+  "validacion": {
+    "n": 295,
+    "accuracy": 0.7898,
+    "precision": 0.774,
+    "recall": 0.7958,
+    "f1": 0.7847,
+    "confusion": {
+      "verdaderosPositivos": 113,
+      "verdaderosNegativos": 120,
+      "falsosPositivos": 33,
+      "falsosNegativos": 29
+    }
+  },
+  "test": {
+    "n": 572,
+    "accuracy": 0.6731,
+    "precision": 0.7538,
+    "recall": 0.514,
+    "f1": 0.6112,
+    "confusion": {
+      "verdaderosPositivos": 147,
+      "verdaderosNegativos": 238,
+      "falsosPositivos": 48,
+      "falsosNegativos": 139
+    }
+  },
+  "tamanos": {
+    "train": 676,
+    "development": 295,
+    "test": 572
+  },
+  "fecha": "2026-12-01T16:50:43.063Z"
+}

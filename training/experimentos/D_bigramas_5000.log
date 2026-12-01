@@ -1,0 +1,50 @@
+[train] 676 filas · columnas: Id, Category, Topic, Source, Headline, Text, Link
+[development] 295 filas · columnas: Id, Category, Topic, Source, Headline, Text, Link
+[test] 572 filas · columnas: ID, CATEGORY, TOPICS, SOURCE, HEADLINE, TEXT, LINK
+train 676 (falsas 338) · dev 295 (falsas 142) · test 572 (falsas 286)
+Vocabulario: 5000 términos (max 5000, minDf 2, bigramas true)
+
+============================
+Hi, looks like you are running TensorFlow.js in Node.js. To speed things up dramatically, install our node backend, visit https://github.com/tensorflow/tfjs-node for more details. 
+============================
+época  1 · loss 0.6929 acc 0.638 · val_loss 0.6769 val_acc 0.725
+época  2 · loss 0.6478 acc 0.870 · val_loss 0.6478 val_acc 0.797
+época  3 · loss 0.5880 acc 0.936 · val_loss 0.6167 val_acc 0.793
+época  4 · loss 0.5185 acc 0.959 · val_loss 0.5865 val_acc 0.797
+época  5 · loss 0.4539 acc 0.970 · val_loss 0.5596 val_acc 0.807
+época  6 · loss 0.3917 acc 0.981 · val_loss 0.5341 val_acc 0.800
+época  7 · loss 0.3400 acc 0.984 · val_loss 0.5147 val_acc 0.800
+época  8 · loss 0.2935 acc 0.985 · val_loss 0.4978 val_acc 0.797
+época  9 · loss 0.2586 acc 0.990 · val_loss 0.4846 val_acc 0.800
+época 10 · loss 0.2240 acc 0.996 · val_loss 0.4745 val_acc 0.797
+época 11 · loss 0.2004 acc 0.996 · val_loss 0.4674 val_acc 0.797
+época 12 · loss 0.1781 acc 0.997 · val_loss 0.4605 val_acc 0.800
+época 13 · loss 0.1643 acc 1.000 · val_loss 0.4563 val_acc 0.797
+época 14 · loss 0.1517 acc 0.999 · val_loss 0.4550 val_acc 0.783
+época 15 · loss 0.1383 acc 0.997 · val_loss 0.4535 val_acc 0.780
+época 16 · loss 0.1292 acc 1.000 · val_loss 0.4516 val_acc 0.783
+época 17 · loss 0.1205 acc 1.000 · val_loss 0.4506 val_acc 0.776
+época 18 · loss 0.1112 acc 1.000 · val_loss 0.4496 val_acc 0.783
+época 19 · loss 0.1054 acc 1.000 · val_loss 0.4498 val_acc 0.780
+época 20 · loss 0.1019 acc 1.000 · val_loss 0.4500 val_acc 0.780
+época 21 · loss 0.0988 acc 1.000 · val_loss 0.4507 val_acc 0.780
+época 22 · loss 0.0949 acc 1.000 · val_loss 0.4509 val_acc 0.783
+Early stopping: sin mejora en 4 épocas.
+Mejor época: 18 (val_loss 0.4496) · 108.9 s
+
+Métricas en test: {
+  "n": 572,
+  "accuracy": 0.6661,
+  "precision": 0.7487,
+  "recall": 0.5,
+  "f1": 0.5996,
+  "confusion": {
+    "verdaderosPositivos": 143,
+    "verdaderosNegativos": 238,
+    "falsosPositivos": 48,
+    "falsosNegativos": 143
+  }
+}
+
+Exportado a public/model/: model.json 1.6 KB, weights.bin 625.3 KB, vocab.json 122.1 KB
+Recarga verificada con tf.loadLayersModel: diferencia máxima 0.00e+0

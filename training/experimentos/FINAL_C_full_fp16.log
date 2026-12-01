@@ -1,0 +1,47 @@
+[train] 676 filas · columnas: Id, Category, Topic, Source, Headline, Text, Link
+[development] 295 filas · columnas: Id, Category, Topic, Source, Headline, Text, Link
+[test] 572 filas · columnas: ID, CATEGORY, TOPICS, SOURCE, HEADLINE, TEXT, LINK
+Modo --full: train + development (971) durante 19 épocas fijas.
+train 971 (falsas 480) · dev 295 (falsas 142) · test 572 (falsas 286)
+Vocabulario: 5000 términos (max 5000, minDf 2, bigramas false)
+
+============================
+Hi, looks like you are running TensorFlow.js in Node.js. To speed things up dramatically, install our node backend, visit https://github.com/tensorflow/tfjs-node for more details. 
+============================
+época  1 · loss 0.6894 acc 0.611 · val_loss 0.6490 val_acc 0.837
+época  2 · loss 0.6300 acc 0.880 · val_loss 0.5733 val_acc 0.936
+época  3 · loss 0.5527 acc 0.918 · val_loss 0.4900 val_acc 0.946
+época  4 · loss 0.4727 acc 0.949 · val_loss 0.4112 val_acc 0.959
+época  5 · loss 0.3984 acc 0.962 · val_loss 0.3429 val_acc 0.969
+época  6 · loss 0.3381 acc 0.971 · val_loss 0.2850 val_acc 0.980
+época  7 · loss 0.2883 acc 0.980 · val_loss 0.2363 val_acc 0.986
+época  8 · loss 0.2455 acc 0.992 · val_loss 0.1964 val_acc 0.993
+época  9 · loss 0.2151 acc 0.990 · val_loss 0.1664 val_acc 0.993
+época 10 · loss 0.1876 acc 0.995 · val_loss 0.1409 val_acc 0.993
+época 11 · loss 0.1678 acc 0.997 · val_loss 0.1191 val_acc 1.000
+época 12 · loss 0.1546 acc 0.997 · val_loss 0.1033 val_acc 1.000
+época 13 · loss 0.1382 acc 0.999 · val_loss 0.0899 val_acc 1.000
+época 14 · loss 0.1278 acc 1.000 · val_loss 0.0790 val_acc 1.000
+época 15 · loss 0.1187 acc 0.999 · val_loss 0.0694 val_acc 1.000
+época 16 · loss 0.1122 acc 1.000 · val_loss 0.0620 val_acc 1.000
+época 17 · loss 0.1076 acc 1.000 · val_loss 0.0559 val_acc 1.000
+época 18 · loss 0.1035 acc 1.000 · val_loss 0.0505 val_acc 1.000
+época 19 · loss 0.0993 acc 1.000 · val_loss 0.0461 val_acc 1.000
+Mejor época: 19 (val_loss 0.0461) · 165.7 s
+
+Métricas en test: {
+  "n": 572,
+  "accuracy": 0.6766,
+  "precision": 0.7853,
+  "recall": 0.486,
+  "f1": 0.6004,
+  "confusion": {
+    "verdaderosPositivos": 139,
+    "verdaderosNegativos": 248,
+    "falsosPositivos": 38,
+    "falsosNegativos": 147
+  }
+}
+
+Exportado a public/model/: model.json 1.7 KB, weights.bin 312.6 KB, vocab.json 118.9 KB
+Recarga verificada con tf.loadLayersModel (pesos float16): diferencia máxima 3.57e-5, predicciones que cambian 0/572, accuracy del modelo exportado 0.6766
