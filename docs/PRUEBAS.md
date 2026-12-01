@@ -2,7 +2,7 @@
 
 Bitácora de la Práctica 1 (Tema 4.3 Pruebas y depuración · 4.2 Optimización del rendimiento).
 
-🔗 Producción: _pendiente de despliegue_
+🔗 Producción: **https://detector-noticias.vercel.app** · Código: https://github.com/Josse66/detector-noticias
 
 ---
 
@@ -41,14 +41,14 @@ Detalle por época de cada corrida: `training/experimentos/*.log` y `*.json`.
 
 `npm test` → `node --test "tests/**/*.test.mjs"`
 
-**43 pruebas, 43 pasan** (≈ 0.4 s).
+**45 pruebas, 45 pasan** (≈ 0.4 s).
 
 | Archivo | Pruebas | Qué cubre |
 |---|---|---|
 | `preprocess.test.mjs` | 16 | acentos, ñ, diéresis, URLs, correos, HTML, emojis, dígitos, stopwords, bigramas, vocabulario determinista, longitud y norma L2 del vector, hash |
 | `validation.test.mjs` | 10 | vacío, < 15 palabras, 15/39/40 palabras, > 5000 palabras, > 30 000 caracteres, recorte, HTML/emojis, cobertura de vocabulario, vector en ceros |
 | `classifier.test.mjs` | 7 | pesos 0.75/0.25, bordes exactos 0.35 y 0.65, error de punto flotante en el borde, regla de < 40 palabras, confianza, plantilla de explicación |
-| `heuristics.test.mjs` | 5 | clickbait vs. nota neutral, siglas, sigla repetida, riesgo normalizado |
+| `heuristics.test.mjs` | 7 | clickbait vs. nota neutral, siglas, sigla repetida, riesgo normalizado, texto anotado (posiciones exactas y palabras completas) |
 | `history.test.mjs` | 3 | extracto de 80 caracteres, máximo 10 entradas, borrar y datos corruptos |
 | `fp16.test.mjs` | 2 | bits IEEE 754 de float16, tamaño a la mitad |
 
@@ -73,7 +73,9 @@ Probados en local (Chrome, backend WebGL) con el modelo final. Textos en `tests/
 
 **Fugas de memoria:** `tf.memory().numTensors` = 4 (los pesos del modelo) al iniciar y **4** después de más de 20 análisis seguidos.
 
-**Capturas:** pendientes de guardar en `docs/capturas/` al repetir los casos en producción.
+**Repetidos en producción** (https://detector-noticias.vercel.app, Chrome, WebGL, textos leídos del repositorio en GitHub): los 12 casos dan el mismo resultado que en local. La única diferencia es el caso 2, que bajó de 19 % a 18 % por la corrección del error 13. Los tiempos fueron de 5 a 11.5 ms por análisis, 26 ms para el texto extenso y 0.00–0.10 ms desde caché. TF.js no se descarga en Inicio, y `tf.min.js`, `model.json`, `weights.bin` y `vocab.json` se piden **una sola vez**. Tensores estables en 4.
+
+**Capturas:** `docs/capturas/produccion-movil-inicio.jpg` y `produccion-movil-revisar.jpg` (tomadas por Lighthouse). Las capturas por caso las toma el equipo para la entrega.
 
 ## 4. Bitácora de errores
 
@@ -97,6 +99,11 @@ Solo errores **reales** ocurridos durante el desarrollo.
 | 14 | Métricas en “Acerca de” | Con `--full` la “accuracy en validación” sería ~99 % | development ya forma parte del entrenamiento | Con `--full` se guarda `validacion: null` y se muestra la validación de la corrida de selección | ✅ Resuelto |
 | 15 | Lighthouse móvil | Performance 70 con Total Blocking Time de 5.1 s | Aunque TF.js se cargaba después de `load`, descargarlo, iniciar WebGL y hacer el warm-up ocurría dentro de la ventana de medición (con CPU limitada 4×) | El modelo se carga **al abrir Análisis** o antes, al apuntar, tocar o enfocar un enlace a `#analisis` (precarga por intención). Se quitó el `preload` de `vocab.json`. Resultado: 98 en móvil y 100 en escritorio | ✅ Resuelto |
 | 16 | Lighthouse accesibilidad | Contraste 3.61:1 en el enlace activo del menú (modo oscuro) | Fondo blanco translúcido sobre el verde aclaraba el fondo del texto blanco | Fondo oscurecido `rgb(0 0 0 / .28)` y subrayado (no depende solo del color). Accessibility 100 | ✅ Resuelto |
+| 17 | Despliegue | La URL pública daba 404 después de “importar” en la web | El proyecto no llegó a crearse en Vercel | Despliegue con `vercel deploy --prod` y `.vercelignore` para subir solo `public/` y `vercel.json`; después el repo quedó conectado y cada `git push` despliega solo | ✅ Resuelto |
+| 18 | Rediseño: texto anotado | Las marcas contiguas (`¡¡` `URGENTE` `!!`) se veían como cajas separadas | El degradado del resaltado dejaba bordes transparentes | Relleno sólido; las marcas vecinas se ven como un solo trazo | ✅ Resuelto |
+| 19 | Rediseño en móvil | El encabezado fijo (dos filas en móvil) tapaba el veredicto al hacer scroll | `scroll-margin-top` calculado para la barra de escritorio | `scroll-margin-top: 8rem` | ✅ Resuelto |
+| 20 | Lighthouse en producción, Revisar abierto directo | Performance 72 (móvil), TBT 2.1 s y CLS 0.153 (escritorio) | El HTML pintaba Inicio y luego JS cambiaba a Revisar (salto). Además, el punto de estado animado sin parar generaba trabajo de render | Un script mínimo en `<head>` marca la ruta antes del primer pintado, y el punto solo late mientras carga. Resultado: 100 / 100 / 100 | ✅ Resuelto |
+| 21 | Lighthouse accesibilidad tras la corrección 20 | `aria-current="page"` aparecía en `<html>` (Accessibility 95) | El selector `[data-ruta]` de los enlaces también encontraba `<html data-ruta>` | Selector limitado a `.nav [data-ruta]` | ✅ Resuelto |
 
 ## 5. Rendimiento: antes y después
 
@@ -117,14 +124,25 @@ Otras optimizaciones: TF.js (jsDelivr, versión fija 4.22.0) se inyecta **despu�
 
 ## 6. Lighthouse
 
-Lighthouse 13.6 (Chrome headless) sobre el servidor local, página de inicio.
+Lighthouse 13.6 (Chrome headless).
+
+**Evolución en local (página de inicio):**
 
 | Versión | Dispositivo | Performance | Accessibility | Best Practices | FCP | LCP | TBT | CLS |
 |---|---|---|---|---|---|---|---|---|
-| Antes (TF.js al terminar `load`) | Móvil | **70** | 96 | 100 | 0.8 s | 0.8 s | 5 100 ms | 0 |
-| Después | Móvil | **98** | **100** | 100 | 0.8 s | 0.8 s | 170 ms | 0 |
-| Después | Escritorio | **100** | **100** | 100 | 0.2 s | 0.2 s | 0 ms | 0 |
+| v1, TF.js al terminar `load` | Móvil | **70** | 96 | 100 | 0.8 s | 0.8 s | 5 100 ms | 0 |
+| v1, carga por intención | Móvil | **98** | **100** | 100 | 0.8 s | 0.8 s | 170 ms | 0 |
+| v1, carga por intención | Escritorio | **100** | **100** | 100 | 0.2 s | 0.2 s | 0 ms | 0 |
 
-Reportes completos: `docs/capturas/lighthouse-movil-antes.html`, `lighthouse-movil.html` y `lighthouse-escritorio.html`. Pendiente: repetirlo sobre la URL de producción.
+**Producción final (https://detector-noticias.vercel.app, interfaz v2):**
+
+| Página | Dispositivo | Performance | Accessibility | Best Practices | FCP | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|---|
+| Inicio | Móvil | **100** | **100** | **100** | 1.0 s | 1.0 s | 30 ms | 0 |
+| Inicio | Escritorio | **100** | **100** | **100** | 0.3 s | 0.3 s | 0 ms | 0 |
+| Revisar | Móvil | **100** | **100** | **100** | 0.9 s | 0.9 s | 70 ms | 0 |
+| Revisar | Escritorio | **100** | **100** | **100** | 0.3 s | 0.3 s | 30 ms | 0 |
+
+Reportes en `docs/capturas/`: `lighthouse-produccion-*.html` (producción) y `lighthouse-local-*-v1*.html` (primera versión). Capturas de la vista final en móvil: `produccion-movil-inicio.jpg` y `produccion-movil-revisar.jpg`.
 
 Avisos que quedan (no afectan la puntuación de forma importante): CSS y JS sin minificar (opcional en el plan; ~25 KB en total) y la cadena de peticiones de los ES modules.

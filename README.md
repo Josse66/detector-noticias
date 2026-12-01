@@ -10,7 +10,7 @@
 
 Además explica por qué: qué probabilidad estimó el modelo y qué señales de redacción encontró (lenguaje sensacionalista, falta de fuentes, llamados a compartir, etc.).
 
-🔗 **Enlace público:** _pendiente de despliegue_
+🔗 **Enlace público:** **https://detector-noticias.vercel.app**
 
 ---
 
@@ -22,12 +22,12 @@ Práctica 1 del Tema 4, *Despliegue de Aplicaciones Inteligentes*: integrar un m
 
 | Módulo | Qué hace |
 |---|---|
-| **Inicio** | Presenta la herramienta, las tres categorías con su color e ícono y un aviso de que es una herramienta de apoyo. |
-| **Análisis** | Área de texto con contador de caracteres y palabras, botones *Analizar*, *Limpiar* y *Cargar ejemplo*, e indicador del estado del modelo. |
+| **Inicio** | Un mensaje reenviado de ejemplo con sus señales de alerta marcadas, la escala que explica las tres categorías y un aviso de que es una herramienta de apoyo. |
+| **Revisar** (análisis) | Área de texto con contador de caracteres y palabras, botones *Revisar* y *Limpiar*, ejemplos de noticia real y falsa, e indicador del estado del modelo. |
 | **Inteligencia artificial** | `model.js` + `classifier.js`: carga el modelo una sola vez, lo precalienta, predice y combina el resultado con indicadores de redacción. |
-| **Resultados** | Etiqueta con color e ícono, barra de probabilidad, nivel de confianza, explicación, tiempo de análisis y aviso de si vino de caché. |
+| **Resultados** | Veredicto con color, ícono y texto, aguja sobre la escala de probabilidad, explicación, **el texto del usuario con las señales resaltadas**, nivel de confianza, tiempo de análisis y aviso de si vino de caché. |
 | **Historial** | Últimas 10 consultas guardadas en `localStorage`, con opción de volver a ver el resultado o borrar el historial. |
-| **Acerca de** | Cómo funciona, dataset, métricas reales del modelo, limitaciones, tecnologías y autores. |
+| **Cómo funciona** (acerca de) | Pipeline paso a paso, métricas reales del modelo, dataset, límites, tecnologías y autores. |
 
 ## Cómo funciona el modelo
 
@@ -104,9 +104,9 @@ Como los archivos del modelo se sirven como `immutable`, al reentrenar hay que s
 | Precisión / recall / F1 (clase falsa) | 0.785 / 0.486 / 0.600 |
 | Accuracy en validación (selección del modelo) | 0.797 |
 | Tamaño del modelo | 313 KB de pesos (float16) + 119 KB de vocabulario |
-| Tiempo de análisis | ~9 ms (primera predicción incluida, gracias al warm-up) · < 1 ms desde caché |
-| Lighthouse (local) | Móvil 98 / 100 / 100 · Escritorio 100 / 100 / 100 |
-| Pruebas unitarias | 43 de 43 |
+| Tiempo de análisis | 5–12 ms por análisis (primera predicción incluida, gracias al warm-up) y menos de 1 ms desde caché |
+| Lighthouse (producción) | 100 / 100 / 100 en Inicio y Revisar, móvil y escritorio |
+| Pruebas unitarias | 45 de 45 |
 
 ## Limitaciones
 
