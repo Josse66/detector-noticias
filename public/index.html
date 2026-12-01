@@ -10,6 +10,8 @@
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
+  <!-- Marca la sección inicial antes del primer pintado para que no salte el contenido (CLS). -->
+  <script>document.documentElement.dataset.ruta = ['analisis', 'historial', 'acerca'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio';</script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body>

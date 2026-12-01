@@ -42,12 +42,13 @@ const RUTAS = ['inicio', 'analisis', 'historial', 'acerca'];
 
 function navegar() {
   const ruta = RUTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio';
+  document.documentElement.dataset.ruta = ruta;
   for (const s of document.querySelectorAll('[data-seccion]')) s.hidden = s.dataset.seccion !== ruta;
-  for (const a of document.querySelectorAll('[data-ruta]')) {
+  for (const a of document.querySelectorAll('.nav [data-ruta]')) {
     if (a.dataset.ruta === ruta) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  document.title = `${{ inicio: 'Inicio', analisis: 'Análisis', historial: 'Historial', acerca: 'Acerca de' }[ruta]} · Detector de Noticias`;
+  document.title = `${{ inicio: 'Inicio', analisis: 'Revisar', historial: 'Historial', acerca: 'Cómo funciona' }[ruta]} | Detector de Noticias`;
   if (ruta === 'historial') pintarHistorial();
   // Si se llegó aquí desde otra sección, el usuario ya mostró intención: cargar el modelo.
   // Si es la primera vista (enlace directo a #analisis), esperar al primer gesto.
