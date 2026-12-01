@@ -46,3 +46,24 @@ test('riesgo heurístico normalizado entre 0 y 1', () => {
   assert.ok(rc > 0.6 && rc <= 1, `clickbait ${rc}`);
   assert.equal(rn, 0);
 });
+
+test('anotarTexto ubica las señales en el texto original sin perder caracteres', async () => {
+  const { anotarTexto } = await import('../public/js/heuristics.js');
+  const texto = '¡¡URGENTE!! Según la Secretaría de Salud, esto es increíble. ¡Compártelo ya! <b>x</b> 😱';
+  const { segmentos, conteo } = anotarTexto(texto);
+  assert.equal(segmentos.map((s) => s.texto).join(''), texto); // reconstruye el original exacto
+  const marcas = segmentos.filter((s) => s.tipo).map((s) => `${s.tipo}:${s.texto}`);
+  assert.ok(marcas.includes('alarma:URGENTE'));
+  assert.ok(marcas.includes('alarma:increíble'));
+  assert.ok(marcas.includes('compartir:Compártelo'));
+  assert.ok(marcas.includes('fuente:Según'));
+  assert.ok(marcas.includes('fuente:Secretaría'));
+  assert.ok(marcas.includes('exclamacion:¡¡'));
+  assert.ok(conteo.alarma >= 2);
+});
+
+test('anotarTexto respeta palabras completas', async () => {
+  const { anotarTexto } = await import('../public/js/heuristics.js');
+  const { segmentos } = anotarTexto('El secretario habló de la bombacha y de comparte-mente nada.');
+  assert.equal(segmentos.filter((s) => s.tipo === 'alarma').length, 0); // "secreto" ≠ "secretario", "bomba" ≠ "bombacha"
+});

@@ -1,0 +1,4 @@
+# Solo se despliega el sitio estático
+/*
+!/public
+!/vercel.json

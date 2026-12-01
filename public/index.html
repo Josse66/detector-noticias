@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Detector de Noticias</title>
-  <meta name="description" content="Pega el texto de una noticia y una red neuronal que corre en tu navegador estima si es posiblemente confiable, posiblemente falsa o si requiere verificación.">
-  <meta name="theme-color" content="#14532d">
+  <meta name="description" content="Pega una noticia y te marcamos lo que suena a desinformación: lenguaje alarmista, falta de fuentes y llamados a compartir. Una red neuronal la analiza en tu navegador.">
+  <meta name="theme-color" content="#f5f7fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141925" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
@@ -15,170 +16,204 @@
   <a class="saltar" href="#contenido">Saltar al contenido</a>
 
   <header class="barra">
-    <div class="barra__interior">
-      <a class="marca" href="#inicio">
-        <img src="img/logo.svg" alt="" width="28" height="28">
-        <span>Detector de Noticias</span>
-      </a>
-      <nav aria-label="Principal">
-        <ul class="nav">
-          <li><a href="#inicio" data-ruta="inicio">Inicio</a></li>
-          <li><a href="#analisis" data-ruta="analisis">Análisis</a></li>
-          <li><a href="#historial" data-ruta="historial">Historial</a></li>
-          <li><a href="#acerca" data-ruta="acerca">Acerca de</a></li>
-        </ul>
-      </nav>
-    </div>
+    <a class="marca" href="#inicio">
+      <img src="img/logo.svg" alt="" width="30" height="30">
+      <span>Detector de Noticias</span>
+    </a>
+    <nav aria-label="Principal">
+      <ul class="nav">
+        <li><a href="#inicio" data-ruta="inicio">Inicio</a></li>
+        <li><a href="#analisis" data-ruta="analisis">Revisar</a></li>
+        <li><a href="#historial" data-ruta="historial">Historial</a></li>
+        <li><a href="#acerca" data-ruta="acerca">Cómo funciona</a></li>
+      </ul>
+    </nav>
   </header>
 
   <main id="contenido">
     <!-- ============ INICIO ============ -->
-    <section id="sec-inicio" class="seccion" data-seccion="inicio" aria-labelledby="t-inicio">
-      <div class="hero">
-        <h1 id="t-inicio" tabindex="-1">¿Esa noticia es real?</h1>
-        <p class="hero__texto">Pega el texto de una noticia y una red neuronal, que corre directamente en tu navegador, estima si tiene patrones de noticia confiable o falsa y te explica por qué.</p>
-        <a class="boton boton--primario boton--grande" href="#analisis">Analizar una noticia</a>
+    <section class="seccion inicio" data-seccion="inicio" aria-labelledby="t-inicio">
+      <div class="portada">
+        <div class="portada__texto">
+          <h1 id="t-inicio" tabindex="-1">Antes de reenviarla, revísala.</h1>
+          <p class="entrada">Pega una noticia y te marcamos lo que suena a desinformación: lenguaje alarmista, falta de fuentes y llamados a compartir. Una red neuronal la analiza dentro de tu navegador; el texto no sale de tu equipo.</p>
+          <a class="boton boton--tinta boton--grande" href="#analisis">Revisar una noticia</a>
+        </div>
+
+        <figure class="muestra" aria-label="Ejemplo de un mensaje reenviado con las señales de alerta marcadas">
+          <div class="burbuja">
+            <p class="burbuja__reenviado"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M9 3l5 4.5L9 12V9.2C5.6 9.2 3.4 10.3 2 13c.5-4.2 2.8-7 7-7.6V3z" fill="currentColor"/></svg>Reenviado muchas veces</p>
+            <p class="burbuja__texto"><mark class="m m--riesgo pintado">¡¡URGENTE!!<sup>1</sup></mark> A partir del lunes van a cobrar por cada mensaje de WhatsApp. <mark class="m m--riesgo pintado">Lo que no quieren que sepas<sup>1</sup></mark> es que ya está aprobado. <mark class="m m--riesgo pintado">Compártelo<sup>2</sup></mark> con todos tus contactos antes de que lo borren.<span class="hueco" aria-hidden="true"><sup>3</sup></span></p>
+            <p class="burbuja__hora" aria-hidden="true">9:41</p>
+          </div>
+          <figcaption>
+            <ol class="notas">
+              <li><strong>Lenguaje alarmista.</strong> Busca que reacciones antes de pensar.</li>
+              <li><strong>Pide que lo compartas.</strong> Una noticia real no necesita que la reenvíes.</li>
+              <li><strong>No dice quién lo informa.</strong> Ninguna institución, medio ni fecha.</li>
+            </ol>
+          </figcaption>
+        </figure>
       </div>
 
-      <h2 class="subtitulo">Tres posibles resultados</h2>
-      <ul class="tarjetas">
-        <li class="tarjeta tarjeta--confiable">
-          <span class="icono-cat" aria-hidden="true">✓</span>
-          <h3>Posiblemente confiable</h3>
-          <p>La redacción se parece a la de noticias verificadas: cita fuentes, da datos concretos y usa un tono neutral.</p>
-        </li>
-        <li class="tarjeta tarjeta--verificar">
-          <span class="icono-cat" aria-hidden="true">?</span>
-          <h3>Requiere verificación</h3>
-          <p>Las señales son mixtas o el texto es muy corto. Búscala en otros medios antes de creerla.</p>
-        </li>
-        <li class="tarjeta tarjeta--falsa">
-          <span class="icono-cat" aria-hidden="true">✕</span>
-          <h3>Posiblemente falsa</h3>
-          <p>Tiene patrones comunes de desinformación: lenguaje alarmista, sin fuentes y llamados a compartir.</p>
-        </li>
-      </ul>
+      <section class="lectura" aria-labelledby="t-escala">
+        <h2 id="t-escala">Cómo se lee el resultado</h2>
+        <p class="lectura__intro">El detector calcula qué tan probable es que el texto tenga patrones de noticia falsa y lo ubica en una de tres zonas.</p>
+        <div class="escala" aria-hidden="true">
+          <span class="escala__zona escala__zona--confiable"></span>
+          <span class="escala__zona escala__zona--verificar"></span>
+          <span class="escala__zona escala__zona--falsa"></span>
+        </div>
+        <div class="escala__marcas" aria-hidden="true"><span>0 %</span><span>35 %</span><span>65 %</span><span>100 %</span></div>
+        <dl class="zonas">
+          <div class="zona zona--confiable">
+            <dt><span class="insignia" aria-hidden="true">✓</span>Posiblemente confiable</dt>
+            <dd>Cita fuentes, da fechas y cifras, y usa un tono neutral.</dd>
+          </div>
+          <div class="zona zona--verificar">
+            <dt><span class="insignia" aria-hidden="true">?</span>Requiere verificación</dt>
+            <dd>Las señales están mezcladas o el texto es muy corto. Búscala en otros medios.</dd>
+          </div>
+          <div class="zona zona--falsa">
+            <dt><span class="insignia" aria-hidden="true">✕</span>Posiblemente falsa</dt>
+            <dd>Se parece a la desinformación: alarma, no cita a nadie y pide que la compartas.</dd>
+          </div>
+        </dl>
+      </section>
 
-      <p class="aviso" role="note"><strong>Herramienta de apoyo.</strong> Analiza la forma en que está escrita la noticia, no verifica los hechos. Contrasta siempre con medios confiables o verificadores como Verificado MX, El Sabueso de Animal Político o AFP Factual.</p>
+      <p class="aviso">Esta herramienta revisa <em>cómo</em> está escrita una noticia, no si los hechos son ciertos. Para confirmarla, consulta <a href="https://verificado.com.mx" rel="noopener">Verificado MX</a>, <a href="https://www.animalpolitico.com/sabueso" rel="noopener">El Sabueso</a> o <a href="https://factual.afp.com" rel="noopener">AFP Factual</a>.</p>
     </section>
 
     <!-- ============ ANÁLISIS ============ -->
-    <section id="sec-analisis" class="seccion" data-seccion="analisis" aria-labelledby="t-analisis" hidden>
-      <div class="encabezado">
-        <h1 id="t-analisis" tabindex="-1">Analizar una noticia</h1>
-        <p id="estado-modelo" class="estado" data-fase="cargando" role="status">
-          <span class="estado__punto" aria-hidden="true"></span>
-          <span id="estado-texto">Cargando modelo…</span>
-          <button id="btn-reintentar" class="boton boton--chico" type="button" hidden>Reintentar</button>
-        </p>
-      </div>
+    <section class="seccion" data-seccion="analisis" aria-labelledby="t-analisis" hidden>
+      <div class="analisis">
+        <div class="analisis__entrada">
+          <h1 id="t-analisis" tabindex="-1">Revisar una noticia</h1>
+          <p id="estado-modelo" class="estado" data-fase="inactivo" role="status">
+            <span class="estado__punto" aria-hidden="true"></span>
+            <span id="estado-texto">El modelo se carga en cuanto empiezas a escribir.</span>
+            <button id="btn-reintentar" class="boton boton--chico" type="button" hidden>Reintentar</button>
+          </p>
 
-      <form id="form-analisis" class="panel" novalidate>
-        <label for="texto" class="etiqueta">Texto de la noticia</label>
-        <p id="ayuda-texto" class="ayuda">Pega el titular y el cuerpo de la noticia. Mínimo 15 palabras; se recomiendan más de 40.</p>
-        <textarea id="texto" name="texto" rows="10" maxlength="30000" aria-describedby="ayuda-texto contador error-texto" spellcheck="false" placeholder="Ejemplo: La Secretaría de Salud informó este lunes que…"></textarea>
-        <div class="fila-contador">
-          <p id="contador" class="contador" aria-live="off">0 caracteres · 0 palabras</p>
-          <div class="ejemplos">
-            <span>Cargar ejemplo:</span>
-            <button type="button" class="boton boton--chico" data-ejemplo="verdadera">Verdadera</button>
-            <button type="button" class="boton boton--chico" data-ejemplo="falsa">Falsa</button>
+          <form id="form-analisis" class="hoja" novalidate>
+            <label for="texto" class="etiqueta">Texto de la noticia</label>
+            <p id="ayuda-texto" class="ayuda">Pega el titular y el cuerpo. Mínimo 15 palabras; con más de 40 el resultado es más fiable.</p>
+            <textarea id="texto" name="texto" rows="11" maxlength="30000" aria-describedby="ayuda-texto contador error-texto" spellcheck="false" placeholder="Pega aquí la noticia o el mensaje que te llegó…"></textarea>
+            <p id="contador" class="contador" aria-live="off">0 caracteres, 0 palabras</p>
+            <p id="error-texto" class="error" role="alert"></p>
+            <div class="acciones">
+              <button id="btn-analizar" class="boton boton--tinta" type="submit">Revisar</button>
+              <button id="btn-limpiar" class="boton" type="button">Limpiar</button>
+              <span class="ejemplos">
+                <span id="ejemplos-titulo">Probar con un ejemplo:</span>
+                <button type="button" class="enlace" data-ejemplo="verdadera" aria-describedby="ejemplos-titulo">noticia real</button>
+                <button type="button" class="enlace" data-ejemplo="falsa" aria-describedby="ejemplos-titulo">noticia falsa</button>
+              </span>
+            </div>
+            <p id="fuente-ejemplo" class="ayuda fuente-ejemplo" hidden></p>
+          </form>
+        </div>
+
+        <!-- ============ RESULTADOS ============ -->
+        <div class="analisis__salida">
+          <div id="resultados" class="resultados" aria-live="polite" aria-atomic="true"></div>
+          <div class="espera" aria-hidden="true">
+            <p>El resultado aparecerá aquí, con tu texto marcado: <mark class="m m--riesgo pintado">en amarillo</mark> lo que suena a alarma y <mark class="m m--fuente pintado">subrayado en verde</mark> las fuentes y datos que se pueden comprobar.</p>
           </div>
         </div>
-        <p id="error-texto" class="error" role="alert"></p>
-        <div class="acciones">
-          <button id="btn-analizar" class="boton boton--primario" type="submit">Analizar</button>
-          <button id="btn-limpiar" class="boton" type="button">Limpiar</button>
-        </div>
-        <p id="fuente-ejemplo" class="ayuda" hidden></p>
-      </form>
-
-      <!-- ============ RESULTADOS ============ -->
-      <div id="resultados" class="resultados" aria-live="polite" aria-atomic="true"></div>
+      </div>
     </section>
 
     <!-- ============ HISTORIAL ============ -->
-    <section id="sec-historial" class="seccion" data-seccion="historial" aria-labelledby="t-historial" hidden>
+    <section class="seccion angosta" data-seccion="historial" aria-labelledby="t-historial" hidden>
       <div class="encabezado">
         <h1 id="t-historial" tabindex="-1">Historial</h1>
         <button id="btn-borrar-historial" class="boton" type="button">Borrar historial</button>
       </div>
-      <p class="ayuda">Tus últimas 10 consultas. Se guardan solo en este navegador.</p>
+      <p class="ayuda">Tus últimas 10 revisiones. Solo se guardan en este navegador.</p>
       <ol id="lista-historial" class="historial"></ol>
-      <p id="historial-vacio" class="vacio">Todavía no has analizado ninguna noticia.</p>
+      <div id="historial-vacio" class="vacio">
+        <p>Aún no has revisado ninguna noticia.</p>
+        <a class="boton boton--tinta" href="#analisis">Revisar una noticia</a>
+      </div>
     </section>
 
     <!-- ============ ACERCA DE ============ -->
-    <section id="sec-acerca" class="seccion" data-seccion="acerca" aria-labelledby="t-acerca" hidden>
-      <h1 id="t-acerca" tabindex="-1">Acerca de</h1>
+    <section class="seccion angosta prosa" data-seccion="acerca" aria-labelledby="t-acerca" hidden>
+      <h1 id="t-acerca" tabindex="-1">Cómo funciona</h1>
+      <p class="entrada">Un modelo pequeño que aprendió de unas mil noticias en español, combinado con reglas de redacción que explican su respuesta.</p>
 
-      <h2>Cómo funciona</h2>
+      <h2>Del texto al resultado</h2>
       <ol class="pasos">
-        <li><strong>Normalización.</strong> El texto se pasa a minúsculas, se quitan acentos (se conserva la ñ), URLs, correos, HTML y emojis; los números se reemplazan por <code>num</code>.</li>
-        <li><strong>Tokenización.</strong> Se separa en palabras y se eliminan unas 150 palabras vacías del español (“de”, “la”, “que”…).</li>
-        <li><strong>TF-IDF.</strong> Cada texto se convierte en un vector según el vocabulario aprendido: cuánto aparece cada palabra y qué tan informativa es.</li>
-        <li><strong>Red neuronal.</strong> Una red densa (entrada → 32 neuronas ReLU → dropout → 1 salida sigmoide) estima la probabilidad de que el texto tenga patrones de noticia falsa. Corre en tu navegador con TensorFlow.js: el texto no se envía a ningún servidor.</li>
-        <li><strong>Indicadores.</strong> Reglas de redacción (mayúsculas, exclamaciones, lenguaje sensacionalista, fuentes, datos y llamados a compartir) explican el resultado y aportan el 25 % de la decisión final.</li>
-        <li><strong>Decisión.</strong> 75 % modelo + 25 % indicadores. 65 % o más: posiblemente falsa; 35 % o menos: posiblemente confiable; en medio, o con menos de 40 palabras: requiere verificación.</li>
+        <li><strong>Limpieza.</strong> El texto pasa a minúsculas y pierde acentos (la ñ se conserva), enlaces, correos, HTML y emojis. Los números se cambian por <code>num</code>.</li>
+        <li><strong>Palabras.</strong> Se separa en palabras y se quitan unas 150 muy comunes que no aportan, como “de”, “la” o “que”.</li>
+        <li><strong>TF-IDF.</strong> Cada texto se vuelve un vector: cuánto aparece cada palabra del vocabulario y qué tan informativa es.</li>
+        <li><strong>Red neuronal.</strong> Una capa de 32 neuronas y una salida estiman la probabilidad de patrones de noticia falsa. Corre en tu navegador con TensorFlow.js.</li>
+        <li><strong>Señales de redacción.</strong> Mayúsculas, exclamaciones, lenguaje alarmista, fuentes, datos y llamados a compartir. Aportan el 25 % de la decisión y son lo que ves marcado en tu texto.</li>
+        <li><strong>Decisión.</strong> 75 % modelo y 25 % señales. Desde 65 %: posiblemente falsa. Hasta 35 %: posiblemente confiable. En medio, o con menos de 40 palabras: requiere verificación.</li>
       </ol>
 
-      <h2>Dataset</h2>
-      <p><a href="https://github.com/jpposadas/FakeNewsCorpusSpanish" rel="noopener">Spanish Fake News Corpus</a> (Posadas-Durán, Gómez-Adorno, Sidorov y Escobar, 2019; Gómez-Adorno et al., 2021), con licencia CC BY 4.0. Noticias en español etiquetadas como verdaderas o falsas, muchas de medios mexicanos.</p>
+      <h2>Qué tan bien funciona</h2>
+      <div id="metricas" class="metricas"><p class="ayuda">Las métricas aparecen cuando el modelo termina de cargar. <a href="#analisis">Abre Revisar</a> para cargarlo.</p></div>
 
-      <h2>Métricas del modelo</h2>
-      <div id="metricas" class="metricas"><p class="ayuda">Las métricas se muestran cuando el modelo termina de cargar.</p></div>
+      <h2>Datos de entrenamiento</h2>
+      <p><a href="https://github.com/jpposadas/FakeNewsCorpusSpanish" rel="noopener">Spanish Fake News Corpus</a> de Posadas-Durán, Gómez-Adorno, Sidorov y Escobar (2019) y Gómez-Adorno et al. (2021), con licencia CC BY 4.0. Son noticias en español etiquetadas como verdaderas o falsas, muchas de medios mexicanos.</p>
 
-      <h2>Limitaciones</h2>
+      <h2>Límites</h2>
       <ul>
-        <li>El modelo aprendió patrones de redacción de un corpus de alrededor de mil noticias. <strong>No verifica hechos</strong> ni consulta fuentes en tiempo real; por eso los resultados dicen “posiblemente”.</li>
-        <li>Una noticia falsa bien redactada puede pasar como confiable, y una verdadera escrita con tono alarmista puede marcarse como falsa.</li>
-        <li>Funciona solo en español y con temas parecidos a los del corpus; con temas nuevos su precisión baja.</li>
-        <li>Siempre contrasta con medios confiables o con verificadores: Verificado MX, El Sabueso (Animal Político) o AFP Factual.</li>
+        <li>Reconoce <strong>patrones de redacción</strong>; no comprueba hechos ni consulta fuentes en tiempo real. Por eso dice “posiblemente”.</li>
+        <li>Una noticia falsa bien escrita puede pasar como confiable, y una verdadera con tono alarmista puede parecer falsa.</li>
+        <li>Solo funciona en español, y con temas muy distintos a los del corpus acierta menos.</li>
+        <li>Para confirmar una noticia, consulta Verificado MX, El Sabueso de Animal Político o AFP Factual.</li>
       </ul>
 
       <h2>Tecnologías</h2>
-      <p>HTML, CSS y JavaScript sin frameworks · TensorFlow.js (entrenamiento en Node.js e inferencia en el navegador) · SheetJS para leer el corpus · <code>node:test</code> para las pruebas · Vercel para el despliegue.</p>
+      <p>HTML, CSS y JavaScript sin frameworks, TensorFlow.js para entrenar (en Node.js) y para ejecutar el modelo (en el navegador), SheetJS para leer el corpus, <code>node:test</code> para las pruebas y Vercel para publicarlo.</p>
 
-      <h2>Autor(es)</h2>
-      <p id="autores">Práctica 1 · Tema 4: Despliegue de Aplicaciones Inteligentes · DAWI 2026.</p>
+      <h2>Autores</h2>
+      <p id="autores">Práctica 1, Tema 4: Despliegue de Aplicaciones Inteligentes. DAWI 2026.</p>
     </section>
   </main>
 
   <footer class="pie">
-    <p>Detector de Noticias · Herramienta de apoyo, no sustituye la verificación de hechos.</p>
+    <p>Detector de Noticias es una herramienta de apoyo y no sustituye la verificación de hechos.</p>
   </footer>
 
   <template id="tpl-resultado">
     <article class="resultado" tabindex="-1">
-      <header class="resultado__cabecera">
-        <span class="resultado__icono" aria-hidden="true"></span>
+      <header class="veredicto">
+        <span class="insignia insignia--grande" aria-hidden="true"></span>
         <div>
-          <p class="resultado__antetitulo">Resultado</p>
-          <h2 class="resultado__etiqueta"></h2>
+          <h2 class="veredicto__etiqueta"></h2>
+          <p class="veredicto__dato"></p>
         </div>
       </header>
-      <div class="medidor">
-        <div class="medidor__fila">
-          <span>Probabilidad de noticia falsa</span>
-          <strong class="medidor__valor"></strong>
-        </div>
-        <div class="medidor__barra" aria-hidden="true">
-          <span class="medidor__relleno"></span>
-          <span class="medidor__marca medidor__marca--35"></span>
-          <span class="medidor__marca medidor__marca--65"></span>
-        </div>
-        <div class="medidor__escala" aria-hidden="true"><span>Confiable</span><span>Verificar</span><span>Falsa</span></div>
+      <div class="escala escala--resultado" aria-hidden="true">
+        <span class="escala__zona escala__zona--confiable"></span>
+        <span class="escala__zona escala__zona--verificar"></span>
+        <span class="escala__zona escala__zona--falsa"></span>
+        <span class="escala__aguja"></span>
       </div>
+      <ul class="avisos-resultado"></ul>
+      <p class="resumen"></p>
+
+      <section class="anotado">
+        <h3>Tu texto, revisado</h3>
+        <ul class="leyenda"></ul>
+        <div class="anotado__texto"></div>
+      </section>
+
+      <section class="senales">
+        <h3>Señales encontradas</h3>
+        <ul class="senales__lista"></ul>
+      </section>
+
       <dl class="datos">
         <div><dt>Confianza</dt><dd class="dato-confianza"></dd></div>
         <div><dt>Modelo</dt><dd class="dato-modelo"></dd></div>
-        <div><dt>Indicadores</dt><dd class="dato-heuristicas"></dd></div>
+        <div><dt>Señales</dt><dd class="dato-heuristicas"></dd></div>
         <div><dt>Tiempo</dt><dd class="dato-tiempo"></dd></div>
       </dl>
-      <ul class="avisos-resultado"></ul>
-      <h3 class="explicacion__titulo">¿Por qué?</h3>
-      <p class="explicacion__resumen"></p>
-      <ul class="explicacion__lista"></ul>
     </article>
   </template>
 </body>

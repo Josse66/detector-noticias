@@ -173,3 +173,82 @@ export function riesgoHeuristico(indicadores) {
   const r = suma / MAX_RIESGO;
   return Math.round(Math.min(1, Math.max(0, r)) * 10000) / 10000;
 }
+
+// ---------------------------------------------------------------------------
+// Texto anotado: ubica las señales en el texto ORIGINAL para resaltarlas.
+// Devuelve segmentos { texto, tipo } (tipo null = texto normal). Se pintan con
+// textContent, así que nunca se interpreta HTML del usuario.
+// ---------------------------------------------------------------------------
+
+/** Normaliza carácter por carácter SIN cambiar la longitud (índices = texto original). */
+function normalizarPosiciones(texto) {
+  let out = '';
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (c === 'ñ' || c === 'Ñ') { out += 'ñ'; continue; }
+    const n = c.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    out += n.length === 1 && /[a-z0-9]/.test(n) ? n : ' ';
+  }
+  return out;
+}
+
+const esLetra = (ch) => ch !== undefined && ch !== ' ';
+
+function buscarRangos(norm, lista, tipo, rangos) {
+  for (const frase of lista) {
+    if (/\bnum\b/.test(frase)) continue; // frases con cifras ("100% comprobado") no se ubican
+    let i = norm.indexOf(frase);
+    while (i !== -1) {
+      const fin = i + frase.length;
+      if (!esLetra(norm[i - 1]) && !esLetra(norm[fin])) rangos.push({ inicio: i, fin, tipo });
+      i = norm.indexOf(frase, i + 1);
+    }
+  }
+}
+
+export const TIPOS_MARCA = {
+  alarma: 'Lenguaje alarmista',
+  compartir: 'Pide que lo compartas',
+  grito: 'Mayúsculas',
+  exclamacion: 'Exclamaciones',
+  fuente: 'Fuente o dato verificable',
+};
+
+/** @returns {{ segmentos: {texto: string, tipo: string|null}[], conteo: Record<string, number> }} */
+export function anotarTexto(texto, indicadores = analizarHeuristicas(texto)) {
+  const det = Object.fromEntries(indicadores.map((i) => [i.id, i.detectado]));
+  const norm = normalizarPosiciones(texto);
+  const rangos = [];
+  buscarRangos(norm, SENSACIONALISTAS, 'alarma', rangos);
+  buscarRangos(norm, COMPARTIR, 'compartir', rangos);
+  if (det.mayusculas) {
+    for (const m of texto.matchAll(/\p{Lu}{4,}/gu)) {
+      if (!SIGLAS.has(normalize(m[0]))) rangos.push({ inicio: m.index, fin: m.index + m[0].length, tipo: 'grito' });
+    }
+  }
+  if (det.exclamaciones) {
+    for (const m of texto.matchAll(/[¡!¿?]*[¡!][¡!¿?]*/g)) rangos.push({ inicio: m.index, fin: m.index + m[0].length, tipo: 'exclamacion' });
+  }
+  buscarRangos(norm, [...ATRIBUCION, ...INSTITUCIONES, ...MEDIOS], 'fuente', rangos);
+
+  // Las señales de riesgo tienen prioridad sobre las de fuente; luego, la más larga.
+  const prioridad = { alarma: 0, compartir: 0, grito: 1, exclamacion: 1, fuente: 2 };
+  rangos.sort((a, b) => prioridad[a.tipo] - prioridad[b.tipo] || (b.fin - b.inicio) - (a.fin - a.inicio));
+  const elegidos = [];
+  for (const r of rangos) {
+    if (!elegidos.some((e) => r.inicio < e.fin && e.inicio < r.fin)) elegidos.push(r);
+  }
+  elegidos.sort((a, b) => a.inicio - b.inicio);
+
+  const segmentos = [];
+  const conteo = {};
+  let pos = 0;
+  for (const r of elegidos) {
+    if (r.inicio > pos) segmentos.push({ texto: texto.slice(pos, r.inicio), tipo: null });
+    segmentos.push({ texto: texto.slice(r.inicio, r.fin), tipo: r.tipo });
+    conteo[r.tipo] = (conteo[r.tipo] || 0) + 1;
+    pos = r.fin;
+  }
+  if (pos < texto.length) segmentos.push({ texto: texto.slice(pos), tipo: null });
+  return { segmentos, conteo };
+}
