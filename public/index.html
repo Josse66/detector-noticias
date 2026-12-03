@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Detector de Noticias</title>
-  <meta name="description" content="Pega una noticia y te marcamos lo que suena a desinformación: lenguaje alarmista, falta de fuentes y llamados a compartir. Una red neuronal la analiza en tu navegador.">
+  <meta name="description" content="Pega una noticia y te marcamos lo que suena a desinformación: lenguaje alarmista, falta de fuentes y llamados a compartir. Un modelo de inteligencia artificial la analiza en tu navegador.">
   <meta name="theme-color" content="#f5f7fa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#141925" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
@@ -38,7 +38,7 @@
       <div class="portada">
         <div class="portada__texto">
           <h1 id="t-inicio" tabindex="-1">Antes de reenviarla, revísala.</h1>
-          <p class="entrada">Pega una noticia y te marcamos lo que suena a desinformación: lenguaje alarmista, falta de fuentes y llamados a compartir. Una red neuronal la analiza dentro de tu navegador; el texto no sale de tu equipo.</p>
+          <p class="entrada">Pega una noticia y te marcamos lo que suena a desinformación: lenguaje alarmista, falta de fuentes y llamados a compartir. Un modelo de inteligencia artificial la analiza dentro de tu navegador; el texto no sale de tu equipo.</p>
           <a class="boton boton--tinta boton--grande" href="#analisis">Revisar una noticia</a>
         </div>
 
@@ -143,16 +143,16 @@
     <!-- ============ ACERCA DE ============ -->
     <section class="seccion angosta prosa" data-seccion="acerca" aria-labelledby="t-acerca" hidden>
       <h1 id="t-acerca" tabindex="-1">Cómo funciona</h1>
-      <p class="entrada">Un modelo pequeño que aprendió de unas mil noticias en español, combinado con reglas de redacción que explican su respuesta.</p>
+      <p class="entrada">Un modelo que aprendió de casi mil noticias en español a reconocer el estilo de redacción de la desinformación, más reglas que te muestran qué encontró en tu texto.</p>
 
       <h2>Del texto al resultado</h2>
       <ol class="pasos">
-        <li><strong>Limpieza.</strong> El texto pasa a minúsculas y pierde acentos (la ñ se conserva), enlaces, correos, HTML y emojis. Los números se cambian por <code>num</code>.</li>
-        <li><strong>Palabras.</strong> Se separa en palabras y se quitan unas 150 muy comunes que no aportan, como “de”, “la” o “que”.</li>
-        <li><strong>TF-IDF.</strong> Cada texto se vuelve un vector: cuánto aparece cada palabra del vocabulario y qué tan informativa es.</li>
-        <li><strong>Red neuronal.</strong> Una capa de 32 neuronas y una salida estiman la probabilidad de patrones de noticia falsa. Corre en tu navegador con TensorFlow.js.</li>
-        <li><strong>Señales de redacción.</strong> Mayúsculas, exclamaciones, lenguaje alarmista, fuentes, datos y llamados a compartir. Aportan el 25 % de la decisión y son lo que ves marcado en tu texto.</li>
-        <li><strong>Decisión.</strong> 75 % modelo y 25 % señales. Desde 65 %: posiblemente falsa. Hasta 35 %: posiblemente confiable. En medio, o con menos de 40 palabras: requiere verificación.</li>
+        <li><strong>Limpieza.</strong> Se quitan HTML, enlaces y correos. Se conservan acentos, signos y mayúsculas convertidas a minúsculas: en la forma de escribir está la señal.</li>
+        <li><strong>Fragmentos de 2 a 4 letras.</strong> Cada palabra se parte en pedazos de 2, 3 y 4 caracteres (“¡¡ur”, “urg”, “ente”…). Así el modelo capta prefijos, terminaciones, signos y hasta errores de escritura.</li>
+        <li><strong>TF-IDF.</strong> El texto se vuelve un vector con 20 000 de esos fragmentos: cuánto aparece cada uno y qué tan informativo es.</li>
+        <li><strong>Modelo de estilo.</strong> Una capa de TensorFlow.js con un peso por fragmento calcula la probabilidad de que el texto tenga el estilo de una noticia falsa. Corre en tu navegador.</li>
+        <li><strong>Señales de redacción.</strong> Mayúsculas, exclamaciones, lenguaje alarmista, fuentes, datos y llamados a compartir. Se resaltan en tu texto para explicar el resultado, pero no mueven el porcentaje: en las pruebas, sumarlas empeoraba la precisión.</li>
+        <li><strong>Decisión.</strong> Desde 65 %: posiblemente falsa. Hasta 35 %: posiblemente confiable. En medio, o con menos de 40 palabras: requiere verificación.</li>
       </ol>
 
       <h2>Qué tan bien funciona</h2>
@@ -170,7 +170,7 @@
       </ul>
 
       <h2>Tecnologías</h2>
-      <p>HTML, CSS y JavaScript sin frameworks, TensorFlow.js para entrenar (en Node.js) y para ejecutar el modelo (en el navegador), SheetJS para leer el corpus, <code>node:test</code> para las pruebas y Vercel para publicarlo.</p>
+      <p>HTML, CSS y JavaScript sin frameworks, scikit-learn para entrenar y elegir el modelo, TensorFlow.js para ejecutarlo en el navegador, <code>node:test</code> para las pruebas y Vercel para publicarlo.</p>
 
       <h2>Autor</h2>
       <p id="autores"><strong>Cid González José Armando</strong>. Práctica 1, Tema 4: Despliegue de Aplicaciones Inteligentes. DAWI 2026.</p>

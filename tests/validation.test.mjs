@@ -76,3 +76,10 @@ test('vectorVacio detecta vectores en ceros', () => {
   const v = new Float32Array(10); v[3] = 0.2;
   assert.equal(vectorVacio(v), false);
 });
+
+test('proporcionEspanol distingue español de otros idiomas', async () => {
+  const { proporcionEspanol, MIN_ESPANOL } = await import('../public/js/validation.js');
+  assert.ok(proporcionEspanol('La Secretaría de Salud informó que el número de casos bajó en la última semana') > 0.3);
+  assert.ok(proporcionEspanol('The quick brown fox jumps over the lazy dog while the weather remains sunny') < MIN_ESPANOL);
+  assert.equal(proporcionEspanol('!!! ### 😀'), 0);
+});

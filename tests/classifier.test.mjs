@@ -5,16 +5,24 @@ import {
   UMBRAL_FALSA, UMBRAL_CONFIABLE, PESO_MODELO, PESO_HEURISTICAS,
 } from '../public/js/classifier.js';
 
-test('constantes del plan', () => {
+test('constantes: pesos elegidos con validación y umbrales del plan', () => {
   assert.equal(PESO_MODELO + PESO_HEURISTICAS, 1);
+  assert.equal(PESO_MODELO, 1);
+  assert.equal(PESO_HEURISTICAS, 0);
   assert.equal(UMBRAL_FALSA, 0.65);
   assert.equal(UMBRAL_CONFIABLE, 0.35);
 });
 
-test('combinar = 0.75·modelo + 0.25·heurísticas', () => {
-  assert.equal(combinar(1, 0), 0.75);
-  assert.equal(combinar(0, 1), 0.25);
-  assert.equal(combinar(0.8, 0.4), 0.7);
+test('combinar con los pesos actuales = probabilidad del modelo', () => {
+  assert.equal(combinar(0.8, 1), 0.8);
+  assert.equal(combinar(0.2, 0), 0.2);
+});
+
+test('combinar con pesos explícitos (p. ej. 0.75 / 0.25)', () => {
+  const p = { modelo: 0.75, heuristicas: 0.25 };
+  assert.equal(combinar(1, 0, p), 0.75);
+  assert.equal(combinar(0, 1, p), 0.25);
+  assert.equal(combinar(0.8, 0.4, p), 0.7);
 });
 
 test('bordes exactos de los umbrales', () => {
@@ -28,9 +36,14 @@ test('bordes exactos de los umbrales', () => {
 
 test('el redondeo evita errores de punto flotante en el borde', () => {
   // 0.75·0.6 + 0.25·0.8 = 0.65 exacto (en flotante daría 0.6499999…)
-  assert.equal(clasificar({ pModelo: 0.6, riesgoH: 0.8, palabras: 100 }).categoria.id, 'falsa');
-  // 0.75·0.4 + 0.25·0.2 = 0.35
-  assert.equal(clasificar({ pModelo: 0.4, riesgoH: 0.2, palabras: 100 }).categoria.id, 'confiable');
+  assert.equal(combinar(0.6, 0.8, { modelo: 0.75, heuristicas: 0.25 }), 0.65);
+  assert.equal(clasificar({ pModelo: 0.65, riesgoH: 0, palabras: 100 }).categoria.id, 'falsa');
+  assert.equal(clasificar({ pModelo: 0.35, riesgoH: 1, palabras: 100 }).categoria.id, 'confiable');
+});
+
+test('las señales de redacción no cambian la categoría (peso 0)', () => {
+  assert.equal(clasificar({ pModelo: 0.2, riesgoH: 1, palabras: 100 }).categoria.id, 'confiable');
+  assert.equal(clasificar({ pModelo: 0.9, riesgoH: 0, palabras: 100 }).categoria.id, 'falsa');
 });
 
 test('menos de 40 palabras fuerza "Requiere verificación"', () => {

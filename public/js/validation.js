@@ -1,5 +1,5 @@
 // validation.js — Reglas de entrada antes de llamar al modelo. Módulo puro.
-import { countWords } from './preprocess.js';
+import { countWords, normalize, STOPWORDS } from './preprocess.js';
 
 export const LIMITES = {
   minPalabras: 15,        // por debajo se bloquea
@@ -53,6 +53,20 @@ export function validarEntrada(entrada) {
   if (incompleto) avisos.push(MENSAJES.incompleto);
   if (recortado) avisos.push(MENSAJES.recortado);
   return { ok: true, codigo: 'ok', texto, palabras, avisos, incompleto, recortado };
+}
+
+// Detección de idioma ligera: en español, las palabras vacías ("de", "la", "que", "el"…)
+// son una gran parte del texto. En el corpus (dev + test) el mínimo es 0.28 y la mediana 0.50;
+// un texto en inglés da 0.00. Por debajo de 0.15 se rechaza.
+export const MIN_ESPANOL = 0.15;
+
+/** Proporción de palabras que son palabras vacías del español (0–1). */
+export function proporcionEspanol(texto) {
+  const palabras = normalize(texto).split(' ').filter(Boolean);
+  if (!palabras.length) return 0;
+  let n = 0;
+  for (const p of palabras) if (STOPWORDS.has(p)) n++;
+  return n / palabras.length;
 }
 
 // Proporción mínima de palabras (sin stopwords) que deben estar en el vocabulario.

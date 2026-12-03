@@ -332,8 +332,8 @@ function pintarMetricas(meta) {
     caja(t.f1.toFixed(2), 'F1'),
     tabla,
     el('p', { className: 'ayuda', textContent:
-      `Entrenado el ${fmtFecha.format(new Date(meta.fechaEntrenamiento))} con ${meta.metrics.tamanos.train} noticias${cfg.full ? ' (train + development)' : ''}. `
-      + `Vocabulario de ${fmtNum.format(meta.maxSize)} términos${meta.bigrams ? ' (palabras y bigramas)' : ''}, ${cfg.units} neuronas ocultas, dropout ${cfg.dropout}. `
+      `Entrenado el ${fmtFecha.format(new Date(meta.fechaEntrenamiento))} con ${fmtNum.format(meta.metrics.tamanos.train + (cfg.full ? meta.metrics.tamanos.development : 0))} noticias${cfg.full ? ' (entrenamiento + validación)' : ''}. `
+      + `${cfg.modelo ?? ''}${cfg.ngramas ? ` (${fmtNum.format(cfg.ngramas)} n-gramas)` : ''}. `
       + ((meta.metrics.validacion ?? meta.metrics.validacionSeleccion)
         ? `Accuracy en validación (al elegir la configuración): ${pct((meta.metrics.validacion ?? meta.metrics.validacionSeleccion).accuracy)}. `
         : '')

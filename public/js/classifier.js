@@ -1,8 +1,11 @@
 // classifier.js — Combina la predicción del modelo con las heurísticas y decide
 // una de tres categorías. Módulo puro (sin DOM ni TensorFlow).
 
-export const PESO_MODELO = 0.75;
-export const PESO_HEURISTICAS = 0.25;
+// Pesos elegidos con el conjunto de VALIDACIÓN (búsqueda en rejilla de 0 a 1, paso 0.05):
+// las señales de redacción solas aciertan el 52 % en el corpus (casi azar), y cualquier peso
+// mayor que 0 bajaba la accuracy en validación. Por eso explican el resultado pero no lo mueven.
+export const PESO_MODELO = 1;
+export const PESO_HEURISTICAS = 0;
 export const UMBRAL_FALSA = 0.65;      // pFinal >= → Posiblemente falsa
 export const UMBRAL_CONFIABLE = 0.35;  // pFinal <= → Posiblemente confiable
 export const MIN_PALABRAS_CONTEXTO = 40;
@@ -15,9 +18,9 @@ export const CATEGORIAS = {
 
 const r4 = (x) => Math.round(x * 10000) / 10000;
 
-/** pFinal = 0.75 · pModelo + 0.25 · riesgoH (redondeado a 4 decimales). */
-export function combinar(pModelo, riesgoH) {
-  return r4(PESO_MODELO * pModelo + PESO_HEURISTICAS * riesgoH);
+/** pFinal = PESO_MODELO · pModelo + PESO_HEURISTICAS · riesgoH (redondeado a 4 decimales). */
+export function combinar(pModelo, riesgoH, pesos = { modelo: PESO_MODELO, heuristicas: PESO_HEURISTICAS }) {
+  return r4(pesos.modelo * pModelo + pesos.heuristicas * riesgoH);
 }
 
 /** Categoría a partir de la probabilidad final. */

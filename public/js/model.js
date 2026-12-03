@@ -1,11 +1,13 @@
-// model.js — Carga (singleton), warm-up, predicción y caché del modelo.
-// Usa la variable global `tf` que carga el <script> de TensorFlow.js desde el CDN.
-import { tokenize, withBigrams, normalize, vectorize, hashString } from './preprocess.js';
-import { vectorVacio, coberturaVocabulario, MIN_COBERTURA } from './validation.js';
+// model.js — Carga (singleton), warm-up, predicción y caché del modelo de ESTILO:
+// n-gramas de caracteres (2 a 4) → TF-IDF → capa densa sigmoide, ejecutada con TensorFlow.js.
+// Usa la variable global `tf` que se inyecta desde el CDN la primera vez que hace falta.
+import { hashString } from './preprocess.js';
+import { proporcionEspanol, MIN_ESPANOL } from './validation.js';
+import { vectorDenso, formaCanonica } from './charmodel.js';
 
 // Al reentrenar, subir este número: los archivos de /model/ se cachean como "immutable".
-export const MODEL_VERSION = 2;
-const BASE = './model/';
+export const MODEL_VERSION = 3;
+const BASE = './model/estilo/';
 const MAX_CACHE = 100;
 
 // Interruptores de depuración para medir el "antes" de las optimizaciones (PRUEBAS.md):
@@ -18,11 +20,11 @@ const estado = {
   error: null,
   backend: null,
   tiempos: { carga: null, warmup: null },
-  meta: null,                // contenido de vocab.json (sin el vocabulario)
+  meta: null,                // métricas y configuración del modelo (vocab.json sin los n-gramas)
 };
 let promesa = null;
 let modelo = null;
-let vocabulario = null;
+let estilo = null;           // { rango, idf, indice }
 const oyentes = new Set();
 const cache = new Map();
 
@@ -40,8 +42,7 @@ async function elegirBackend() {
   return tf.getBackend();
 }
 
-// TensorFlow.js se inyecta desde el CDN solo cuando se necesita (después del primer
-// pintado), para que la página cargue rápido. Si falla, se puede reintentar.
+// TensorFlow.js se inyecta desde el CDN solo cuando se necesita. Si falla, se puede reintentar.
 export const TF_URL = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js';
 let promesaTF = null;
 function asegurarTF() {
@@ -75,23 +76,27 @@ export function cargarModelo() {
   promesa = (async () => {
     estado.fase = 'cargando'; estado.error = null; emitir();
     const t0 = performance.now();
+    const v = `?v=${MODEL_VERSION}`;
+    // El vocabulario se descarga en paralelo con TensorFlow.js.
+    const vocabP = fetchJson(`${BASE}vocab.json${v}`);
     await asegurarTF();
     estado.backend = await elegirBackend();
-    const v = `?v=${MODEL_VERSION}`;
     const [m, voc] = await Promise.all([
       tf.loadLayersModel(`${BASE}model.json${v}`, { weightUrlConverter: async (f) => `${BASE}${f}${v}` }),
-      fetchJson(`${BASE}vocab.json${v}`),
+      vocabP,
     ]);
     modelo = m;
-    vocabulario = voc;
+    const indice = new Map();
+    voc.ngramas.forEach((g, i) => indice.set(g, i));
+    estilo = { rango: voc.rango, idf: voc.idf, indice };
     estado.tiempos.carga = performance.now() - t0;
 
     // Warm-up: la primera inferencia compila los kernels; la hacemos con un tensor de ceros.
     const t1 = performance.now();
-    if (!DEPURACION.sinWarmup) tf.tidy(() => modelo.predict(tf.zeros([1, voc.maxSize])).dataSync());
+    if (!DEPURACION.sinWarmup) tf.tidy(() => modelo.predict(tf.zeros([1, voc.idf.length])).dataSync());
     estado.tiempos.warmup = performance.now() - t1;
 
-    const { vocab, idf, ...meta } = voc;
+    const { ngramas, idf, ...meta } = voc;
     estado.meta = meta;
     estado.fase = 'listo';
     emitir();
@@ -108,31 +113,29 @@ export function cargarModelo() {
 }
 
 /**
- * Predice la probabilidad de "falsa" (0–1).
- * Usa una caché por hash del texto normalizado para no volver a llamar al modelo.
+ * Predice la probabilidad de "falsa" (0–1) según el estilo de redacción.
+ * Usa una caché por hash de la forma canónica del texto (exactamente lo que ve el modelo).
  * @returns {Promise<{ pModelo: number|null, sinVocabulario: boolean, desdeCache: boolean,
- *                     tiempoMs: number, tokens: number }>}
+ *                     tiempoMs: number, reconocidos: number, espanol: number }>}
  */
 export async function predecir(texto) {
   await cargarModelo();
   const t0 = performance.now();
-  const clave = hashString(normalize(texto));
+  const clave = hashString(formaCanonica(texto));
   if (!DEPURACION.sinCache && cache.has(clave)) {
     const r = cache.get(clave);
     cache.delete(clave); cache.set(clave, r); // LRU: mover al final
     return { ...r, desdeCache: true, tiempoMs: performance.now() - t0 };
   }
 
-  const unigramas = tokenize(texto);
-  const toks = vocabulario.bigrams ? withBigrams(unigramas) : unigramas;
-  const vec = vectorize(toks, vocabulario.vocab, vocabulario.idf, vocabulario.maxSize);
-  const cobertura = coberturaVocabulario(unigramas, vocabulario.vocab);
+  const espanol = proporcionEspanol(texto);
+  const { vector, reconocidos } = vectorDenso(estilo, texto);
   let r;
-  if (vectorVacio(vec) || cobertura < MIN_COBERTURA) {
-    r = { pModelo: null, sinVocabulario: true, tokens: toks.length, cobertura };
+  if (reconocidos === 0 || espanol < MIN_ESPANOL) {
+    r = { pModelo: null, sinVocabulario: true, reconocidos, espanol };
   } else {
-    const p = tf.tidy(() => modelo.predict(tf.tensor2d(vec, [1, vocabulario.maxSize])).dataSync()[0]);
-    r = { pModelo: p, sinVocabulario: false, tokens: toks.length, cobertura };
+    const p = tf.tidy(() => modelo.predict(tf.tensor2d(vector, [1, vector.length])).dataSync()[0]);
+    r = { pModelo: p, sinVocabulario: false, reconocidos, espanol };
   }
   cache.set(clave, r);
   if (cache.size > MAX_CACHE) cache.delete(cache.keys().next().value);
