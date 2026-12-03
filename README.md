@@ -116,6 +116,6 @@ Como los archivos del modelo se sirven como `immutable`, al reentrenar hay que s
 - Funciona solo en español.
 - **Siempre hay que contrastar** con medios confiables o con verificadores: [Verificado MX](https://verificado.com.mx), [El Sabueso de Animal Político](https://www.animalpolitico.com/sabueso) y [AFP Factual](https://factual.afp.com).
 
-## Autor(es)
+## Autor
 
-_Nombre(s) del equipo_ · DAWI 2026
+**Cid González José Armando** · DAWI 2026

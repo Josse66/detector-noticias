@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Práctica 1 — Web inteligente para clasificar noticias — Cid González José Armando</title>
+<style>
+  @page { size: Letter; margin: 22mm 20mm 20mm 20mm; }
+  @page :first { margin: 0; }
+
+  :root {
+    --tinta: #1c2333;
+    --tinta-2: #3d4657;
+    --suave: #5b6475;
+    --linea: #d9dee7;
+    --papel: #f5f7fa;
+    --marca: #ffe45c;
+    --verde: #17794a;
+    --ambar: #9a5b00;
+    --rojo: #c0322b;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 10.2pt/1.55 "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--tinta); }
+  h1, h2, h3, h4 { font-family: Cambria, Georgia, "Times New Roman", serif; color: var(--tinta); line-height: 1.2; break-after: avoid; }
+  h2 { font-size: 20pt; margin: 0 0 4mm; padding-top: 2mm; }
+  h2 .num { display: inline-block; min-width: 11mm; background: linear-gradient(transparent 58%, var(--marca) 58%, var(--marca) 92%, transparent 92%); }
+  h3 { font-size: 14pt; margin: 7mm 0 2.5mm; }
+  h4 { font-size: 11.5pt; margin: 5mm 0 1.5mm; color: var(--tinta-2); }
+  h4 .paso { font-family: "Segoe UI", Arial, sans-serif; font-size: 8.5pt; font-weight: 700; color: var(--suave); margin-right: 2mm; }
+  p { margin: 0 0 2.6mm; text-align: justify; hyphens: auto; }
+  ul, ol { margin: 0 0 2.6mm; padding-left: 6mm; }
+  li { margin-bottom: 1mm; }
+  code { font: 8.8pt Consolas, "Cascadia Mono", monospace; background: var(--papel); border: 0.3mm solid var(--linea); border-radius: 1mm; padding: 0 1mm; }
+  strong { font-weight: 650; }
+  a { color: var(--tinta); }
+  .seccion { break-before: page; }
+  .evitar { break-inside: avoid; }
+
+  /* ---------- Portada ---------- */
+  .portada { height: 279.4mm; width: 215.9mm; position: relative; overflow: hidden; background: var(--tinta); color: #fff; padding: 26mm 22mm; display: flex; flex-direction: column; }
+  .portada__sup { font-size: 9.5pt; letter-spacing: .02em; color: #c9d0dc; display: flex; justify-content: space-between; }
+  .portada__centro { margin-top: auto; margin-bottom: auto; }
+  .portada__practica { font-family: Cambria, Georgia, serif; font-size: 15pt; color: var(--marca); margin-bottom: 6mm; }
+  .portada h1 { font-size: 40pt; color: #fff; margin: 0; max-width: 150mm; line-height: 1.08; }
+  .portada h1 span { color: var(--marca); }
+  .portada__sub { font-size: 13pt; color: #dfe4ec; margin-top: 7mm; max-width: 140mm; line-height: 1.45; }
+  .muestra { margin-top: 12mm; max-width: 120mm; background: #fff; color: var(--tinta); border-radius: 1.5mm 4mm 4mm 4mm; padding: 4mm 5mm 3mm; font-size: 10.5pt; line-height: 1.6; }
+  .muestra__fwd { font-size: 8pt; font-style: italic; color: var(--suave); margin-bottom: 1mm; }
+  .muestra mark { background: var(--marca); color: var(--tinta); padding: 0 .5mm; }
+  .muestra__pie { text-align: right; font-size: 7.5pt; color: var(--suave); }
+  .portada__datos { display: grid; grid-template-columns: 34mm 1fr; gap: 2mm 6mm; font-size: 10.5pt; border-top: 0.3mm solid #4a5366; padding-top: 7mm; }
+  .portada__datos dt { color: #aab3c3; }
+  .portada__datos dd { margin: 0; color: #fff; }
+  .portada__datos a { color: var(--marca); text-decoration: none; }
+
+  /* ---------- Índice ---------- */
+  .indice h2 { margin-bottom: 7mm; }
+  .toc { list-style: none; padding: 0; margin: 0; }
+  .toc li { display: flex; align-items: baseline; gap: 2mm; margin: 0; padding: 1.6mm 0; }
+  .toc li::after { content: ""; order: 2; flex: 1; border-bottom: 0.3mm dotted #b8bfcc; transform: translateY(-1mm); }
+  .toc .t { order: 1; }
+  .toc .pg { order: 3; font-variant-numeric: tabular-nums; min-width: 6mm; text-align: right; color: var(--suave); }
+  .toc .n1 { font-family: Cambria, Georgia, serif; font-size: 12pt; font-weight: 700; padding-top: 3.5mm; }
+  .toc .n2 { padding-left: 7mm; }
+  .toc .n3 { padding-left: 14mm; font-size: 9.4pt; color: var(--tinta-2); padding: .8mm 0 .8mm 14mm; }
+  .ficha { margin-top: 10mm; display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .ficha div { background: var(--papel); border-radius: 2mm; padding: 3mm 4mm; }
+  .ficha span { display: block; font-size: 8pt; color: var(--suave); }
+  .ficha b { font-weight: 650; }
+
+  /* ---------- Bloques ---------- */
+  .lead { font-size: 11.2pt; line-height: 1.55; color: var(--tinta-2); margin-bottom: 4mm; }
+  .clases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin: 4mm 0 5mm; }
+  .clase { border-radius: 2mm; padding: 3mm 3.5mm; background: var(--papel); border-top: 1.2mm solid var(--c); }
+  .clase b { display: flex; align-items: center; gap: 2mm; color: var(--c); font-size: 10.5pt; }
+  .clase i { font-style: normal; display: inline-grid; place-items: center; width: 5.5mm; height: 5.5mm; border-radius: 50%; background: var(--c); color: #fff; font-size: 8pt; font-weight: 800; }
+  .clase p { font-size: 8.8pt; margin: 1.5mm 0 0; text-align: left; color: var(--tinta-2); }
+  .clase--v { --c: var(--verde); } .clase--a { --c: var(--ambar); } .clase--r { --c: var(--rojo); }
+  .objetivo { border-left: 1.4mm solid var(--marca); background: var(--papel); padding: 3.5mm 5mm; margin: 4mm 0; border-radius: 0 2mm 2mm 0; }
+  .objetivo b { display: block; font-family: Cambria, Georgia, serif; font-size: 11pt; margin-bottom: 1mm; }
+  .objetivo p { margin: 0; }
+  .nota { font-size: 8.8pt; color: var(--suave); }
+
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 8.9pt; break-inside: auto; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  table:not(.tabla-chica) { break-inside: avoid; }
+  h3, h4 { break-after: avoid; }
+  .lead { break-before: avoid; }
+  th { text-align: left; font-weight: 650; color: var(--tinta); background: #e9edf3; padding: 1.8mm 2.2mm; border-bottom: 0.4mm solid var(--tinta); vertical-align: bottom; }
+  td { padding: 1.7mm 2.2mm; border-bottom: 0.25mm solid var(--linea); vertical-align: top; }
+  tbody tr:nth-child(even) td { background: #fafbfc; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tabla-chica { font-size: 8.1pt; }
+  .tabla-chica td, .tabla-chica th { padding: 1.3mm 1.8mm; }
+  .ok { color: var(--verde); font-weight: 700; }
+  .warn { color: var(--ambar); font-weight: 700; }
+  .cat { font-weight: 650; white-space: nowrap; }
+  .cat--v { color: var(--verde); } .cat--a { color: var(--ambar); } .cat--r { color: var(--rojo); }
+
+  figure { margin: 4mm 0 5mm; break-inside: avoid; }
+  figure img { display: block; width: 100%; border: 0.3mm solid var(--linea); border-radius: 1.5mm; }
+  figcaption { font-size: 8.5pt; color: var(--suave); margin-top: 1.8mm; }
+  figcaption b { color: var(--tinta); }
+  .fila-fig { display: grid; gap: 5mm; align-items: start; }
+  .fila-fig--2 { grid-template-columns: 1fr 1fr; }
+  .fila-fig--movil { grid-template-columns: 1fr 1fr; max-width: 92mm; margin: 0 auto; }
+  .fig-media img { max-height: 105mm; object-fit: contain; object-position: top; background: #fff; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 3mm 0 4mm; }
+  .kpi { background: var(--papel); border-radius: 2mm; padding: 3mm 3.5mm; }
+  .kpi b { display: block; font-family: Cambria, Georgia, serif; font-size: 18pt; line-height: 1.1; }
+  .kpi span { font-size: 8pt; color: var(--suave); }
+
+  .formula { font-family: Cambria, Georgia, serif; font-size: 12pt; text-align: center; background: var(--papel); border-radius: 2mm; padding: 3mm; margin: 3mm 0; }
+
+  .url { display: block; text-align: center; margin: 6mm 0; padding: 7mm 4mm; background: var(--tinta); color: #fff; border-radius: 3mm; font-family: Cambria, Georgia, serif; }
+  .url small { display: block; font-family: "Segoe UI", Arial, sans-serif; font-size: 8.5pt; color: #aab3c3; margin-bottom: 2mm; }
+  .url a { color: var(--marca); font-size: 22pt; text-decoration: none; }
+  .url em { display: block; font-style: normal; font-family: "Segoe UI", Arial, sans-serif; font-size: 9pt; color: #dfe4ec; margin-top: 2.5mm; }
+
+  .diagrama { margin: 3mm 0 4mm; break-inside: avoid; }
+  .diagrama svg { width: 100%; height: auto; display: block; }
+  .referencias li { font-size: 9pt; margin-bottom: 1.6mm; }
+</style>
+</head>
+<body>
+
+<!-- ============================ PORTADA ============================ -->
+<section class="portada">
+  <div class="portada__sup"><span>DAWI 2026</span><span>Tema 4 · Despliegue de Aplicaciones Inteligentes</span></div>
+  <div class="portada__centro">
+    <div class="portada__practica">Práctica 1</div>
+    <h1>Web inteligente para <span>clasificar noticias</span></h1>
+    <p class="portada__sub">Detector de Noticias: una red neuronal que corre en el navegador y clasifica noticias como posiblemente confiables, posiblemente falsas o que requieren verificación.</p>
+    <div class="muestra">
+      <div class="muestra__fwd">↪ Reenviado muchas veces</div>
+      <mark>¡¡URGENTE!!</mark> A partir del lunes van a cobrar por cada mensaje de WhatsApp. <mark>Lo que no quieren que sepas</mark> es que ya está aprobado. <mark>Compártelo</mark> con todos tus contactos.
+      <div class="muestra__pie">Posiblemente falsa · 75 %</div>
+    </div>
+  </div>
+  <dl class="portada__datos">
+    <dt>Alumno</dt><dd><b>Cid González José Armando</b></dd>
+    <dt>Materia</dt><dd>DAWI 2026</dd>
+    <dt>Fecha</dt><dd>3 de diciembre de 2026</dd>
+    <dt>Aplicación</dt><dd><a href="https://detector-noticias.vercel.app">detector-noticias.vercel.app</a></dd>
+    <dt>Código fuente</dt><dd><a href="https://github.com/Josse66/detector-noticias">github.com/Josse66/detector-noticias</a></dd>
+  </dl>
+</section>
+
+<!-- ============================ ÍNDICE ============================ -->
+<section class="seccion indice">
+  <h2>Índice</h2>
+  <ol class="toc">
+    <li class="n1"><span class="t">1. Práctica 1: descripción y objetivo</span><span class="pg" data-ref="s1"></span></li>
+    <li class="n1"><span class="t">2. Características del sistema</span><span class="pg" data-ref="s2"></span></li>
+    <li class="n1"><span class="t">3. Desarrollo por etapas</span><span class="pg" data-ref="s3"></span></li>
+    <li class="n2"><span class="t">3.1 Modelo</span><span class="pg" data-ref="s31"></span></li>
+    <li class="n3"><span class="t">Crear la interfaz utilizando HTML, CSS y JavaScript</span><span class="pg" data-ref="s311"></span></li>
+    <li class="n3"><span class="t">Seleccionar un modelo de clasificación de texto</span><span class="pg" data-ref="s312"></span></li>
+    <li class="n3"><span class="t">Integrar el modelo mediante TensorFlow.js o una API</span><span class="pg" data-ref="s313"></span></li>
+    <li class="n3"><span class="t">Procesar el texto ingresado por el usuario</span><span class="pg" data-ref="s314"></span></li>
+    <li class="n3"><span class="t">Mostrar el resultado en pantalla</span><span class="pg" data-ref="s315"></span></li>
+    <li class="n2"><span class="t">3.2 Optimización del rendimiento</span><span class="pg" data-ref="s32"></span></li>
+    <li class="n2"><span class="t">3.3 Pruebas y depuración</span><span class="pg" data-ref="s33"></span></li>
+    <li class="n3"><span class="t">Pruebas con diferentes noticias</span><span class="pg" data-ref="s331"></span></li>
+    <li class="n3"><span class="t">Errores y soluciones implementadas</span><span class="pg" data-ref="s332"></span></li>
+    <li class="n2"><span class="t">3.4 Despliegue</span><span class="pg" data-ref="s34"></span></li>
+    <li class="n1"><span class="t">4. Conclusiones</span><span class="pg" data-ref="s4"></span></li>
+    <li class="n1"><span class="t">Referencias</span><span class="pg" data-ref="s5"></span></li>
+  </ol>
+
+  <div class="ficha">
+    <div><span>Alumno</span><b>Cid González José Armando</b></div>
+    <div><span>Enlace público</span><b>detector-noticias.vercel.app</b></div>
+    <div><span>Accuracy del modelo (prueba)</span><b>0.677 en 572 noticias</b></div>
+    <div><span>Lighthouse en producción</span><b>100 / 100 / 100</b></div>
+  </div>
+</section>
+
+<!-- ============================ 1 ============================ -->
+<section class="seccion">
+  <h2 data-sec="s1"><span class="num">1.</span> Práctica 1</h2>
+  <p class="lead">Desarrollé <strong>Detector de Noticias</strong>, una web inteligente que analiza el texto de una noticia y la clasifica en una de tres categorías. El resultado se acompaña de una explicación que muestra en qué se basó la decisión.</p>
+
+  <div class="clases">
+    <div class="clase clase--v"><b><i>✓</i>Posiblemente confiable</b><p>Cita fuentes, da fechas y cifras, y usa un tono neutral.</p></div>
+    <div class="clase clase--a"><b><i>?</i>Requiere verificación</b><p>Las señales están mezcladas o el texto es demasiado corto para decidir.</p></div>
+    <div class="clase clase--r"><b><i>✕</i>Posiblemente falsa</b><p>Lenguaje alarmista, sin fuentes y con llamados a compartir.</p></div>
+  </div>
+
+  <p>El usuario pega el texto en la página. Una red neuronal propia, ejecutada <strong>dentro del navegador con TensorFlow.js</strong>, estima la probabilidad de que tenga patrones de noticia falsa. Esa estimación se combina con señales de redacción (mayúsculas, exclamaciones, lenguaje sensacionalista, fuentes citadas, datos verificables y llamados a compartir). La explicación muestra la probabilidad, las señales encontradas y el propio texto con esas señales resaltadas.</p>
+  <p>No hay servidor ni API de terceros: el texto nunca sale del equipo del usuario. El sitio es estático y está publicado en Vercel.</p>
+
+  <div class="objetivo"><b>Objetivo</b><p>Aplicar los conocimientos de integración de modelos inteligentes, optimización, pruebas, depuración y despliegue de aplicaciones en la nube.</p></div>
+
+  <h3>Tecnologías utilizadas</h3>
+  <table>
+    <thead><tr><th style="width:32%">Parte</th><th>Tecnología</th></tr></thead>
+    <tbody>
+      <tr><td>Interfaz</td><td>HTML, CSS y JavaScript (módulos ES), sin frameworks</td></tr>
+      <tr><td>Modelo e inferencia</td><td>TensorFlow.js 4.22: entrenamiento en Node.js y ejecución en el navegador</td></tr>
+      <tr><td>Datos</td><td>Spanish Fake News Corpus (CC BY 4.0), leído con SheetJS</td></tr>
+      <tr><td>Historial</td><td><code>localStorage</code> del navegador</td></tr>
+      <tr><td>Pruebas</td><td><code>node:test</code> (45 pruebas unitarias), Lighthouse 13.6 y Chrome</td></tr>
+      <tr><td>Despliegue</td><td>GitHub y Vercel (sitio estático con redespliegue automático)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================ 2 ============================ -->
+<section class="seccion">
+  <h2 data-sec="s2"><span class="num">2.</span> Características del sistema</h2>
+  <p class="lead">Los seis módulos que pide la práctica están implementados en una sola página. Se navega entre ellos con el menú superior (rutas <code>#inicio</code>, <code>#analisis</code>, <code>#historial</code> y <code>#acerca</code>).</p>
+
+  <table>
+    <thead><tr><th style="width:17%">Módulo</th><th style="width:23%">Funcionalidad pedida</th><th>Cómo se implementó</th></tr></thead>
+    <tbody>
+      <tr><td><b>Inicio</b></td><td>Presentación de la aplicación</td><td>Título “Antes de reenviarla, revísala”, un mensaje reenviado de ejemplo con sus señales marcadas y una escala que explica las tres categorías.</td></tr>
+      <tr><td><b>Análisis</b></td><td>Cuadro de texto para ingresar una noticia</td><td>Sección <i>Revisar</i>: cuadro de texto con contador de caracteres y palabras, botones <i>Revisar</i> y <i>Limpiar</i>, dos ejemplos (noticia real y falsa) e indicador del estado del modelo.</td></tr>
+      <tr><td><b>Inteligencia artificial</b></td><td>Analizar y clasificar el contenido</td><td><code>model.js</code> carga la red una sola vez y predice; <code>heuristics.js</code> detecta las señales de redacción; <code>classifier.js</code> combina ambos y decide la categoría.</td></tr>
+      <tr><td><b>Resultados</b></td><td>Mostrar clasificación y explicación</td><td>Veredicto con color, ícono y texto; aguja sobre la escala; explicación en lenguaje natural; el texto con las señales resaltadas; confianza y tiempo de análisis.</td></tr>
+      <tr><td><b>Historial</b></td><td>Guardar las últimas consultas</td><td>Últimas 10 consultas en <code>localStorage</code> con fecha, extracto, categoría y porcentaje, más los botones <i>Ver otra vez</i> y <i>Borrar historial</i>.</td></tr>
+      <tr><td><b>Acerca de</b></td><td>Información sobre el funcionamiento</td><td>Sección <i>Cómo funciona</i>: proceso paso a paso, métricas reales del modelo, dataset, límites, tecnologías y autor.</td></tr>
+    </tbody>
+  </table>
+
+  <figure style="max-width:122mm;margin-left:auto;margin-right:auto">
+    <img src="img/01-inicio.jpg" alt="Página de inicio">
+    <figcaption><b>Figura 1.</b> Módulo Inicio en producción. A la derecha, un mensaje reenviado de ejemplo con sus señales de alerta marcadas.</figcaption>
+  </figure>
+
+  <div class="fila-fig fila-fig--2">
+    <figure class="fig-media"><img src="img/10-historial.jpg" alt="Historial"><figcaption><b>Figura 2.</b> Módulo Historial con las últimas consultas.</figcaption></figure>
+    <figure class="fig-media"><img src="img/11-metricas.jpg" alt="Métricas en Cómo funciona"><figcaption><b>Figura 3.</b> Módulo Acerca de: métricas reales del modelo.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============================ 3.1 ============================ -->
+<section>
+  <h2 data-sec="s3" style="margin-top:8mm"><span class="num">3.</span> Desarrollo por etapas</h2>
+  <h3 data-sec="s31">3.1 Modelo</h3>
+  <p class="lead">El modelo es una red neuronal propia, entrenada con noticias en español y ejecutada en el navegador. En el conjunto de prueba alcanzó una accuracy de 0.677.</p>
+
+  <h4 data-sec="s311"><span class="paso">PASO 1</span>Crear la interfaz utilizando HTML, CSS y JavaScript</h4>
+  <p>La interfaz está hecha solo con HTML, CSS y JavaScript con módulos ES, sin frameworks. El diseño parte de una idea: <strong>leer la noticia con marcatexto en mano</strong>. Se resalta en amarillo lo que suena a alarma y se subraya en verde lo que se puede comprobar.</p>
+  <ul>
+    <li><strong>Mobile first</strong>, con modo claro y oscuro según el sistema.</li>
+    <li>Usa fuentes del sistema, así que no descarga tipografías externas.</li>
+    <li><strong>Accesible:</strong> etiquetas en los campos, <code>aria-live</code> en los resultados, foco visible y contraste AA. Las categorías llevan color, ícono y texto, para no depender solo del color.</li>
+    <li><strong>Seguridad:</strong> el texto del usuario se pinta siempre con <code>textContent</code>, nunca con <code>innerHTML</code>.</li>
+  </ul>
+
+  <h4 data-sec="s312"><span class="paso">PASO 2</span>Seleccionar un modelo de clasificación de texto</h4>
+  <p>Elegí una <strong>red neuronal densa sobre un vector TF-IDF</strong>. Es ligera (313 KB de pesos), responde en milisegundos y su preprocesamiento puede reproducirse exactamente igual al entrenar y al predecir. La entrené con el <strong>Spanish Fake News Corpus</strong> de Posadas-Durán et al., que contiene noticias en español etiquetadas como verdaderas o falsas, muchas de medios mexicanos.</p>
+  <table>
+    <thead><tr><th>Conjunto</th><th class="num">Noticias</th><th class="num">Falsas</th><th>Uso</th></tr></thead>
+    <tbody>
+      <tr><td>Entrenamiento</td><td class="num">676</td><td class="num">338</td><td>Aprender los pesos y construir el vocabulario</td></tr>
+      <tr><td>Validación</td><td class="num">295</td><td class="num">142</td><td>Elegir la configuración (early stopping)</td></tr>
+      <tr><td>Prueba</td><td class="num">572</td><td class="num">286</td><td>Evaluación final; nunca se usó para entrenar ni para elegir</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Arquitectura:</strong> entrada de 5000 → <code>Dense(32, ReLU, L2)</code> → <code>Dropout(0.4)</code> → <code>Dense(1, sigmoide)</code>. Usé el optimizador Adam y <i>early stopping</i> según <code>val_loss</code> con paciencia 4. Probé cinco configuraciones y elegí la de mejor accuracy en <strong>validación</strong> (vocabulario de 5000 palabras: 0.797). Después la reentrené con entrenamiento + validación durante 19 épocas.</p>
+
+  <div class="kpis evitar">
+    <div class="kpi"><b>0.677</b><span>Accuracy en prueba</span></div>
+    <div class="kpi"><b>0.785</b><span>Precisión (falsas)</span></div>
+    <div class="kpi"><b>0.486</b><span>Recall (falsas)</span></div>
+    <div class="kpi"><b>0.600</b><span>F1</span></div>
+  </div>
+  <p class="nota">La meta inicial era 0.75 y no se alcanzó. En validación el modelo llega a 0.80, pero el conjunto de prueba (FakeDeS 2021) trae noticias de España, Ecuador y Colombia y temas de COVID-19 que casi no aparecen en el entrenamiento. El modelo es conservador: cuando dice “falsa” acierta el 78.5 % de las veces. Por eso la app combina el modelo con señales de redacción y tiene una zona intermedia de “Requiere verificación”.</p>
+
+  <h4 data-sec="s313"><span class="paso">PASO 3</span>Integrar el modelo mediante TensorFlow.js o una API</h4>
+  <p>Opté por <strong>TensorFlow.js</strong> en lugar de una API. Entrené el modelo en Node.js con <code>@tensorflow/tfjs</code> y lo exporté en el formato estándar de <code>tf.loadLayersModel</code>:</p>
+  <table>
+    <thead><tr><th>Archivo</th><th class="num">Tamaño</th><th>Contenido</th></tr></thead>
+    <tbody>
+      <tr><td><code>model.json</code></td><td class="num">1.7 KB</td><td>Topología de la red y manifiesto de pesos</td></tr>
+      <tr><td><code>weights.bin</code></td><td class="num">313 KB</td><td>Pesos cuantizados a float16 (la mitad que en float32)</td></tr>
+      <tr><td><code>vocab.json</code></td><td class="num">119 KB</td><td>Vocabulario, valores IDF y métricas reales</td></tr>
+    </tbody>
+  </table>
+  <p>En el navegador, TensorFlow.js se descarga desde jsDelivr en una versión fija (4.22.0) y el modelo corre localmente con el backend WebGL, o con CPU si WebGL no está disponible. No hay servidor ni API key, y el texto del usuario no sale de su equipo.</p>
+</section>
+
+<section>
+  <h4 data-sec="s314"><span class="paso">PASO 4</span>Procesar el texto ingresado por el usuario</h4>
+  <p>El preprocesamiento vive en un único módulo, <code>preprocess.js</code>, que se usa al entrenar (Node.js) y al predecir (navegador). Así la tokenización es idéntica en los dos lados.</p>
+
+  <div class="diagrama">
+    <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+      <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6475"/></marker></defs>
+      <g fill="none" stroke="#5b6475" stroke-width="1.3">
+        <path d="M108 70H134" marker-end="url(#fl)"/><path d="M252 70H278" marker-end="url(#fl)"/><path d="M396 70H422" marker-end="url(#fl)"/><path d="M540 70H566" marker-end="url(#fl)"/>
+        <path d="M58 92V176H278" marker-end="url(#fl)"/>
+        <path d="M625 92V142" marker-end="url(#fl)"/><path d="M396 176H566" marker-end="url(#fl)"/>
+      </g>
+      <rect x="8" y="48" width="100" height="44" rx="8" fill="#1c2333"/><text x="58" y="75" text-anchor="middle" fill="#fff" font-weight="600">Texto</text>
+      <rect x="136" y="48" width="116" height="44" rx="8" fill="#fff" stroke="#9aa3b2"/><text x="194" y="67" text-anchor="middle" fill="#1c2333" font-weight="600">Normalizar</text><text x="194" y="83" text-anchor="middle" fill="#5b6475" font-size="10">sin acentos, URLs, HTML</text>
+      <rect x="280" y="48" width="116" height="44" rx="8" fill="#fff" stroke="#9aa3b2"/><text x="338" y="67" text-anchor="middle" fill="#1c2333" font-weight="600">Tokenizar</text><text x="338" y="83" text-anchor="middle" fill="#5b6475" font-size="10">sin 150 stopwords</text>
+      <rect x="424" y="48" width="116" height="44" rx="8" fill="#fff" stroke="#9aa3b2"/><text x="482" y="67" text-anchor="middle" fill="#1c2333" font-weight="600">TF-IDF</text><text x="482" y="83" text-anchor="middle" fill="#5b6475" font-size="10">vector de 5000</text>
+      <rect x="568" y="48" width="116" height="44" rx="8" fill="#fff" stroke="#9aa3b2"/><text x="626" y="67" text-anchor="middle" fill="#1c2333" font-weight="600">Red neuronal</text><text x="626" y="83" text-anchor="middle" fill="#5b6475" font-size="10">pModelo (0 a 1)</text>
+      <rect x="280" y="154" width="116" height="44" rx="8" fill="#fff8cc" stroke="#d9b800"/><text x="338" y="173" text-anchor="middle" fill="#1c2333" font-weight="600">Señales</text><text x="338" y="189" text-anchor="middle" fill="#5b6475" font-size="10">riesgo de redacción</text>
+      <rect x="568" y="144" width="184" height="64" rx="8" fill="#eef1f6" stroke="#1c2333" stroke-width="1.6"/><text x="660" y="167" text-anchor="middle" fill="#1c2333" font-weight="700">Decisión</text><text x="660" y="185" text-anchor="middle" fill="#1c2333" font-size="11">0.75 · pModelo + 0.25 · riesgo</text><text x="660" y="200" text-anchor="middle" fill="#5b6475" font-size="10">→ una de tres categorías</text>
+      <text x="8" y="24" fill="#1c2333" font-size="13" font-weight="700">El modelo y las señales de redacción deciden juntos</text>
+      <text x="420" y="168" fill="#5b6475" font-size="10.5">25 %</text><text x="632" y="122" fill="#5b6475" font-size="10.5">75 %</text>
+    </svg>
+  </div>
+
+  <ol>
+    <li><strong>Normalización:</strong> minúsculas, sin acentos (conserva la ñ) y sin URLs, correos, HTML ni emojis; los números se cambian por <code>num</code>.</li>
+    <li><strong>Tokenización:</strong> separa el texto en palabras y quita unas 150 palabras vacías del español y los tokens de menos de 2 caracteres.</li>
+    <li><strong>TF-IDF:</strong> vector de 5000 posiciones con frecuencia sublineal, normalizado L2.</li>
+    <li><strong>Red neuronal:</strong> estima pModelo, la probabilidad de patrones de noticia falsa.</li>
+    <li><strong>Señales de redacción</strong> (<code>heuristics.js</code>): mayúsculas excesivas, exclamaciones repetidas, lenguaje sensacionalista, falta de fuente, falta de datos y llamado a compartir suben el riesgo; citar instituciones, dar fechas y cifras y un tono neutral lo bajan.</li>
+    <li><strong>Decisión</strong> (<code>classifier.js</code>):</li>
+  </ol>
+  <div class="formula">pFinal = 0.75 × pModelo + 0.25 × riesgo</div>
+  <table>
+    <thead><tr><th>Condición</th><th>Categoría</th></tr></thead>
+    <tbody>
+      <tr><td>pFinal ≥ 0.65</td><td class="cat cat--r">✕ Posiblemente falsa</td></tr>
+      <tr><td>pFinal ≤ 0.35</td><td class="cat cat--v">✓ Posiblemente confiable</td></tr>
+      <tr><td>Entre 0.35 y 0.65, o texto de menos de 40 palabras</td><td class="cat cat--a">? Requiere verificación</td></tr>
+    </tbody>
+  </table>
+  <p>Antes de llamar al modelo, <code>validation.js</code> revisa la entrada. Bloquea los textos vacíos o de menos de 15 palabras, recorta a 5000 palabras los textos muy largos y rechaza los que no tienen vocabulario suficiente en español.</p>
+
+  <h4 data-sec="s315"><span class="paso">PASO 5</span>Mostrar el resultado en pantalla</h4>
+  <p>El resultado presenta, de arriba abajo: el veredicto con color, ícono y texto; la probabilidad final con una aguja sobre la escala de tres zonas; una explicación en lenguaje natural; <strong>el texto del usuario con las señales resaltadas</strong>; la lista de señales encontradas; y el nivel de confianza, el aporte del modelo y de las señales, y el tiempo de análisis.</p>
+</section>
+
+<section>
+  <figure style="max-width:90mm;margin-left:auto;margin-right:auto">
+    <img src="img/02-revisar-falsa.jpg" alt="Resultado de una noticia falsa">
+    <figcaption><b>Figura 4.</b> Resultado “Posiblemente falsa” (75 %). El modelo estima 81 % y las señales 57 %. En el texto se resaltan las exclamaciones, el lenguaje alarmista y los llamados a compartir.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================ 3.2 ============================ -->
+<section>
+  <h3 data-sec="s32" style="margin-top:9mm">3.2 Optimización del rendimiento</h3>
+  <p class="lead">Cada análisis tarda entre 5 y 12 ms en producción y menos de 1 ms si el texto se repite. La página obtiene 100 en Performance de Lighthouse.</p>
+
+  <h4><span class="paso">PASO 1</span>Medir cuánto tarda el modelo en analizar una noticia</h4>
+  <p>Medí con <code>performance.now()</code> el tiempo del preprocesamiento más la inferencia, y lo muestro en cada resultado. También registré la carga del modelo y el <i>warm-up</i>. Para medir el “antes” sin tocar el código agregué los interruptores <code>?sinwarmup</code> y <code>?sincache</code> en la URL. Todas las mediciones son con Chrome y WebGL, sobre una noticia de 159 palabras.</p>
+  <table>
+    <thead><tr><th>Medición</th><th class="num">Antes</th><th class="num">Después</th><th>Optimización aplicada</th></tr></thead>
+    <tbody>
+      <tr><td>Primera predicción</td><td class="num">88.7 ms</td><td class="num"><b>8.8 ms</b></td><td>Warm-up con un tensor de ceros al cargar el modelo</td></tr>
+      <tr><td>Mismo texto repetido</td><td class="num">9.2 ms</td><td class="num"><b>0.00–0.40 ms</b></td><td>Caché de resultados de dos niveles</td></tr>
+      <tr><td>Texto extenso (5000 palabras)</td><td class="num">—</td><td class="num">26–41 ms</td><td>Recorte a 5000 palabras; la página no se congela</td></tr>
+      <tr><td>Tamaño de <code>weights.bin</code></td><td class="num">~625 KB</td><td class="num"><b>313 KB</b></td><td>Cuantización a float16 sin cambiar ninguna predicción</td></tr>
+      <tr><td>Tensores en memoria tras 20+ análisis</td><td class="num">—</td><td class="num">4 (estable)</td><td><code>tf.tidy()</code> en cada predicción: sin fugas</td></tr>
+      <tr><td>Lighthouse Performance (móvil)</td><td class="num">70</td><td class="num"><b>100</b></td><td>Carga diferida del modelo (ver paso 2)</td></tr>
+    </tbody>
+  </table>
+
+  <h4><span class="paso">PASO 2</span>Reducir tiempos de procesamiento</h4>
+  <ul>
+    <li><strong>Modelo único (singleton):</strong> se carga una sola vez y en segundo plano. Las llamadas siguientes reutilizan la misma promesa.</li>
+    <li><strong>Warm-up:</strong> una predicción con ceros compila los kernels de WebGL antes del primer clic. Así la primera predicción del usuario bajó de 88.7 a 8.8 ms.</li>
+    <li><strong>Carga por intención:</strong> TensorFlow.js (≈ 1.4 MB) no se descarga en Inicio. Empieza a bajar cuando el usuario entra a Revisar, o antes, al pasar el puntero o enfocar un enlace hacia esa sección.</li>
+    <li><strong>Backend WebGL</strong> con respaldo automático a CPU, y <code>tf.tidy()</code> para liberar memoria.</li>
+  </ul>
+
+  <h4><span class="paso">PASO 3</span>Optimizar imágenes, archivos y código</h4>
+  <ul>
+    <li>Modelo pequeño: 32 neuronas y pesos en float16 (313 KB). Todo el sitio publicado pesa unos 0.5 MB, sin contar TensorFlow.js.</li>
+    <li>Una sola imagen, el logotipo, en SVG (0.4 KB). Sin fuentes web: se usan las del sistema.</li>
+    <li>Los textos de ejemplo se cargan con <code>import()</code> solo cuando se piden.</li>
+    <li>Un script mínimo en <code>&lt;head&gt;</code> muestra la sección correcta antes del primer pintado. Así no hay saltos de diseño (CLS = 0).</li>
+  </ul>
+
+  <h4><span class="paso">PASO 4</span>Evitar solicitudes innecesarias al modelo</h4>
+  <ul>
+    <li><strong>Caché de resultados:</strong> un <code>Map</code> cuya clave es un hash del texto. Si el texto se repite, no se llama al modelo y el resultado aparece marcado “desde caché”.</li>
+    <li><strong>Validación previa:</strong> los textos vacíos, demasiado cortos o sin vocabulario en español se rechazan antes de llegar al modelo.</li>
+    <li>El botón se desactiva mientras se procesa, para evitar dobles clics. El contador de palabras usa un <i>debounce</i> de 300 ms.</li>
+    <li>Encabezado <code>Cache-Control: immutable</code> de un año para <code>/model/*</code>: el modelo se descarga una sola vez por navegador.</li>
+  </ul>
+
+  <h4>Medición externa con Lighthouse (producción)</h4>
+  <table>
+    <thead><tr><th>Página</th><th>Dispositivo</th><th class="num">Performance</th><th class="num">Accesibilidad</th><th class="num">Buenas prácticas</th><th class="num">LCP</th><th class="num">CLS</th></tr></thead>
+    <tbody>
+      <tr><td>Inicio</td><td>Móvil</td><td class="num"><b>100</b></td><td class="num"><b>100</b></td><td class="num"><b>100</b></td><td class="num">1.0 s</td><td class="num">0</td></tr>
+      <tr><td>Inicio</td><td>Escritorio</td><td class="num"><b>100</b></td><td class="num"><b>100</b></td><td class="num"><b>100</b></td><td class="num">0.3 s</td><td class="num">0</td></tr>
+      <tr><td>Revisar</td><td>Móvil</td><td class="num"><b>100</b></td><td class="num"><b>100</b></td><td class="num"><b>100</b></td><td class="num">0.9 s</td><td class="num">0</td></tr>
+      <tr><td>Revisar</td><td>Escritorio</td><td class="num"><b>100</b></td><td class="num"><b>100</b></td><td class="num"><b>100</b></td><td class="num">0.3 s</td><td class="num">0</td></tr>
+    </tbody>
+  </table>
+  <p class="nota">Los reportes completos de Lighthouse están en la carpeta <code>docs/capturas/</code> del repositorio.</p>
+</section>
+
+<!-- ============================ 3.3 ============================ -->
+<section>
+  <h3 data-sec="s33" style="margin-top:9mm">3.3 Pruebas y depuración</h3>
+  <p class="lead">Probé los 12 casos funcionales en local y otra vez en producción, y todos dieron el resultado esperado. Además hay 45 pruebas unitarias automatizadas que pasan.</p>
+
+  <h4 data-sec="s331">Pruebas con diferentes noticias</h4>
+  <p>Las noticias verdaderas provienen del conjunto de prueba del corpus (Milenio y El Universal), que no se usó para entrenar. Las falsas las redacté con estilo clickbait. Los resultados son de la versión publicada en <b>detector-noticias.vercel.app</b>.</p>
+  <table class="tabla-chica">
+    <thead><tr><th>#</th><th>Tipo de prueba</th><th>Texto</th><th>Esperado</th><th>Obtenido</th><th class="num">pFinal</th><th class="num">Tiempo</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Noticia verdadera</td><td>Milenio: OMS y segundo año de pandemia</td><td>Confiable o verificar</td><td class="cat cat--v">✓ Confiable</td><td class="num">6 %</td><td class="num">8.7 ms</td><td class="ok">✔</td></tr>
+      <tr><td>2</td><td>Noticia verdadera</td><td>El Universal: fallece Marissa Garrido</td><td>Confiable o verificar</td><td class="cat cat--v">✓ Confiable</td><td class="num">18 %</td><td class="num">11.5 ms</td><td class="ok">✔</td></tr>
+      <tr><td>3</td><td>Noticia verdadera</td><td>El Universal: Polevnsky desmiente</td><td>Confiable o verificar</td><td class="cat cat--v">✓ Confiable</td><td class="num">8 %</td><td class="num">9.0 ms</td><td class="ok">✔</td></tr>
+      <tr><td>4</td><td>Noticia falsa de ejemplo</td><td>Impuesto a WhatsApp</td><td>Falsa o verificar</td><td class="cat cat--r">✕ Falsa</td><td class="num">75 %</td><td class="num">5.8 ms</td><td class="ok">✔</td></tr>
+      <tr><td>5</td><td>Noticia falsa de ejemplo</td><td>Cura milagrosa con limón</td><td>Falsa o verificar</td><td class="cat cat--r">✕ Falsa</td><td class="num">94 %</td><td class="num">5.0 ms</td><td class="ok">✔</td></tr>
+      <tr><td>6</td><td>Noticia falsa de ejemplo</td><td>Apagón de tres días</td><td>Falsa o verificar</td><td class="cat cat--r">✕ Falsa</td><td class="num">79 %</td><td class="num">5.2 ms</td><td class="ok">✔</td></tr>
+      <tr><td>7</td><td>Texto incompleto</td><td>Una frase de 22 palabras</td><td>Verificar + aviso</td><td class="cat cat--a">? Verificar + aviso</td><td class="num">72 %</td><td class="num">4.7 ms</td><td class="ok">✔</td></tr>
+      <tr><td>8</td><td>Texto demasiado extenso</td><td>6121 palabras, 36 180 caracteres</td><td>Recorte + aviso</td><td>Recortado a 5000 palabras, ✓ Confiable</td><td class="num">7 %</td><td class="num">26.1 ms</td><td class="ok">✔</td></tr>
+      <tr><td>9</td><td>Caracteres especiales</td><td><code>&lt;script&gt;</code>, <code>onerror</code>, emojis, ©®™, ñÑáü</td><td>Sin XSS, análisis normal</td><td>Sin ejecución de código, ✓ Confiable</td><td class="num">33 %</td><td class="num">5.9 ms</td><td class="ok">✔</td></tr>
+      <tr><td>10</td><td>Campo vacío</td><td>Solo espacios</td><td>Bloqueado con mensaje</td><td>“Escribe o pega el texto de una noticia.”</td><td class="num">—</td><td class="num">—</td><td class="ok">✔</td></tr>
+      <tr><td>11</td><td>Otro idioma</td><td>Inglés y símbolos</td><td>Rechazo</td><td>“No contiene suficiente vocabulario reconocible en español”</td><td class="num">—</td><td class="num">—</td><td class="ok">✔</td></tr>
+      <tr><td>12</td><td>Texto repetido</td><td>La misma noticia dos veces</td><td>Desde caché</td><td>“desde caché”</td><td class="num">94 %</td><td class="num">0.10 ms</td><td class="ok">✔</td></tr>
+    </tbody>
+  </table>
+  <p>Además verifiqué que en producción cada archivo del modelo (<code>tf.min.js</code>, <code>model.json</code>, <code>weights.bin</code>, <code>vocab.json</code>) se descarga <strong>una sola vez</strong>, y que la memoria de TensorFlow se mantiene estable en 4 tensores después de más de 20 análisis seguidos.</p>
+
+  <h4>Pruebas unitarias automatizadas</h4>
+  <p>Se ejecutan con <code>npm test</code> (<code>node:test</code>, sin dependencias externas): <strong>45 pruebas, 45 aprobadas</strong>. Cubren el preprocesamiento (acentos, ñ, URLs, HTML, emojis, vector TF-IDF), la validación de la entrada, los umbrales exactos 0.35 y 0.65 del clasificador, las señales de redacción y el texto resaltado, el historial y la cuantización a float16.</p>
+</section>
+
+<section>
+  <h4>Evidencia de los casos</h4>
+  <div class="fila-fig fila-fig--2">
+    <figure class="fig-media"><img src="img/04-incompleto.jpg" alt="Texto incompleto"><figcaption><b>Figura 5.</b> Texto incompleto: se fuerza “Requiere verificación” y se avisa que hay menos de 40 palabras.</figcaption></figure>
+    <figure class="fig-media"><img src="img/05-especiales.jpg" alt="Caracteres especiales"><figcaption><b>Figura 6.</b> Caracteres especiales: el <code>&lt;script&gt;</code> se muestra como texto y no se ejecuta.</figcaption></figure>
+  </div>
+  <div class="fila-fig fila-fig--2">
+    <figure><img src="img/07-extenso.jpg" alt="Texto extenso"><figcaption><b>Figura 7.</b> Texto demasiado extenso: se analizan las primeras 5000 palabras y se avisa.</figcaption></figure>
+    <figure><img src="img/09-vacio.jpg" alt="Campo vacío" style="max-height:62mm;object-fit:contain;object-position:top;background:#fff"><figcaption><b>Figura 8.</b> Campo vacío: se bloquea con un mensaje y no se llama al modelo.</figcaption></figure>
+  </div>
+  <div class="fila-fig fila-fig--2">
+    <figure><img src="img/06-otro-idioma.jpg" alt="Otro idioma"><figcaption><b>Figura 9.</b> Texto en otro idioma: se rechaza por falta de vocabulario en español.</figcaption></figure>
+    <figure><img src="img/08-cache.jpg" alt="Desde caché"><figcaption><b>Figura 10.</b> El mismo texto por segunda vez: resultado “desde caché”.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h4 data-sec="s332">Errores y soluciones implementadas</h4>
+  <p>Durante el desarrollo registré <strong>21 errores reales</strong>; 20 quedaron resueltos y uno documentado (la meta de accuracy). La bitácora completa está en <code>docs/PRUEBAS.md</code>.</p>
+  <table class="tabla-chica">
+    <thead><tr><th>#</th><th style="width:19%">Prueba</th><th style="width:25%">Error observado</th><th style="width:25%">Causa</th><th>Solución implementada</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Ejecutar <code>npm test</code></td><td><code>MODULE_NOT_FOUND</code></td><td>Node 22 interpreta la carpeta <code>tests/</code> como un archivo</td><td>Patrón glob: <code>tests/**/*.test.mjs</code></td></tr>
+      <tr><td>2</td><td>Instalar dependencias</td><td>Faltaba <code>xlsx</code> al entrenar</td><td>Error de red oculto en la salida de <code>npm</code></td><td>Reinstalación con reintentos y revisión del código de salida</td></tr>
+      <tr><td>3</td><td>Descargar el corpus</td><td>Archivo de entrenamiento truncado</td><td>Conexión inestable</td><td>Descarga con reintentos y comparación de tamaños con GitHub</td></tr>
+      <tr><td>4</td><td>Evaluar el modelo</td><td>Accuracy 0.874 con 0 falsas en prueba</td><td>En <code>test.xlsx</code> la categoría venía como <code>TRUE/FALSE</code> y se leía como booleano</td><td>Mapeo <code>false → falsa</code>; accuracy real 0.650</td></tr>
+      <tr><td>5</td><td>Prueba de heurísticas</td><td>“IMSS, UNAM” contaban como gritos</td><td>Las siglas subían el porcentaje de mayúsculas</td><td>Se excluyen las siglas conocidas</td></tr>
+      <tr><td>6</td><td>Explicación del resultado</td><td>Mostraba “conspiracion” sin acento</td><td>Se mostraba la frase normalizada</td><td>Se guarda y muestra la forma original</td></tr>
+      <tr><td>7</td><td>Texto en inglés</td><td>Se analizaba en vez de rechazarse</td><td>El vocabulario incluye algunas palabras en inglés</td><td>Regla de cobertura: menos del 30 % de palabras conocidas se rechaza</td></tr>
+      <tr><td>8</td><td>Caché</td><td>Tardaba ~1 ms (meta: menos de 1 ms)</td><td>Se recalculaban las señales</td><td>Caché de dos niveles (resultado completo y probabilidad)</td></tr>
+      <tr><td>9</td><td>Ver el resultado</td><td>El encabezado fijo tapaba el resultado</td><td>El scroll no consideraba la barra fija</td><td><code>scroll-margin-top</code></td></tr>
+      <tr><td>10</td><td>Editar un ejemplo</td><td>La nota del ejemplo seguía visible</td><td>Solo se ocultaba con <i>Limpiar</i></td><td>Se oculta al escribir</td></tr>
+      <tr><td>11</td><td>Meta de accuracy 0.75</td><td>0.650 en prueba</td><td>Cambio de dominio entre entrenamiento y prueba</td><td>5 configuraciones y reentrenamiento: 0.677 <span class="warn">(documentado)</span></td></tr>
+      <tr><td>12</td><td>Reentrenar</td><td>El navegador usaba los pesos viejos</td><td>Archivos en caché <code>immutable</code> con la misma URL</td><td>Versión del modelo en la URL (<code>?v=2</code>)</td></tr>
+      <tr><td>13</td><td>Caso 2</td><td>“SOGEM, SOGEM” contaba como gritos</td><td>Se contaban palabras repetidas</td><td>Se cuentan palabras distintas</td></tr>
+      <tr><td>14</td><td>Métricas en Acerca de</td><td>Validación de ~99 %, engañosa</td><td>La validación ya era parte del entrenamiento</td><td>Se muestra la validación de la selección (0.797)</td></tr>
+      <tr><td>15</td><td>Lighthouse móvil</td><td>Performance 70 (TBT 5.1 s)</td><td>TensorFlow.js arrancaba al cargar la página</td><td>Carga por intención; Performance 98–100</td></tr>
+      <tr><td>16</td><td>Lighthouse accesibilidad</td><td>Contraste 3.61:1 en el menú</td><td>Fondo translúcido claro</td><td>Fondo más oscuro y subrayado; Accesibilidad 100</td></tr>
+      <tr><td>17</td><td>Despliegue</td><td>La URL daba 404</td><td>El proyecto no se creó en Vercel</td><td>Despliegue con la CLI y repositorio conectado</td></tr>
+      <tr><td>18</td><td>Texto resaltado</td><td>Marcas contiguas separadas</td><td>Degradado con bordes transparentes</td><td>Relleno sólido</td></tr>
+      <tr><td>19</td><td>Vista móvil</td><td>El encabezado tapaba el veredicto</td><td>Margen pensado para escritorio</td><td>Margen de scroll mayor</td></tr>
+      <tr><td>20</td><td>Lighthouse, Revisar</td><td>Performance 72 y CLS 0.153</td><td>La página pintaba Inicio y luego cambiaba de sección</td><td>Ruta marcada antes del primer pintado; 100/100/100</td></tr>
+      <tr><td>21</td><td>Lighthouse accesibilidad</td><td><code>aria-current</code> en <code>&lt;html&gt;</code></td><td>Selector demasiado general</td><td>Selector limitado al menú</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================ 3.4 ============================ -->
+<section class="seccion">
+  <h3 data-sec="s34" style="margin-top:0">3.4 Despliegue</h3>
+  <p class="lead">La aplicación está publicada en Vercel y cualquiera puede abrirla desde el celular o la computadora.</p>
+
+  <div class="url evitar">
+    <small>Enlace público</small>
+    <a href="https://detector-noticias.vercel.app">detector-noticias.vercel.app</a>
+    <em>Código fuente: github.com/Josse66/detector-noticias</em>
+  </div>
+
+  <ul>
+    <li><strong>Plataforma:</strong> Vercel, como sitio estático. Solo se publica la carpeta <code>public/</code>: el corpus, las pruebas y los scripts de entrenamiento no se suben.</li>
+    <li><strong>Redespliegue automático:</strong> el repositorio de GitHub está conectado, así que cada <code>git push</code> a <code>main</code> publica una nueva versión.</li>
+    <li><strong>Configuración (<code>vercel.json</code>):</strong> caché de un año (<code>immutable</code>) para los archivos del modelo, y los encabezados de seguridad <code>X-Content-Type-Options: nosniff</code> y <code>Referrer-Policy</code>.</li>
+    <li><strong>Verificación en producción:</strong> repetí los 12 casos sobre la URL pública con los mismos resultados que en local, comprobé que el modelo se descarga una sola vez y corrí Lighthouse: 100 / 100 / 100 en móvil y en escritorio.</li>
+  </ul>
+
+  <div class="fila-fig fila-fig--movil">
+    <figure><img src="img/12-movil-inicio.jpg" alt="Inicio en móvil"><figcaption><b>Figura 11.</b> Inicio en un celular.</figcaption></figure>
+    <figure><img src="img/13-movil-resultado.jpg" alt="Resultado en móvil"><figcaption><b>Figura 12.</b> Resultado en un celular.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============================ 4 ============================ -->
+<section class="seccion">
+  <h2 data-sec="s4"><span class="num">4.</span> Conclusiones</h2>
+  <p>La práctica cumple las cuatro etapas: un modelo integrado con TensorFlow.js que clasifica en tres categorías y explica su decisión, optimizado para responder en milisegundos, probado con los seis tipos de texto pedidos y publicado en la nube con un enlace público.</p>
+  <p>Ejecutar el modelo en el navegador resultó una buena decisión: no hay costos de servidor, el texto del usuario no sale de su equipo y la respuesta es casi instantánea. Las optimizaciones con más impacto fueron el warm-up (de 88.7 a 8.8 ms en la primera predicción), la caché y la carga diferida de TensorFlow.js, que llevó Lighthouse de 70 a 100.</p>
+  <p>La parte más importante del aprendizaje fue la depuración. Varios errores no se veían a simple vista; el más serio fue una accuracy de 0.874 que en realidad no medía nada, porque el conjunto de prueba se leía sin noticias falsas. Documentarlos con su causa y su solución permitió corregirlos de forma definitiva.</p>
+
+  <h3>Limitaciones</h3>
+  <ul>
+    <li>El modelo reconoce <strong>patrones de redacción</strong>; no verifica hechos ni consulta fuentes en tiempo real. Por eso los resultados dicen “posiblemente”.</li>
+    <li>Con temas o países distintos a los del corpus su precisión baja (0.677 en prueba frente a 0.797 en validación).</li>
+    <li>Solo funciona en español. Siempre conviene contrastar con medios confiables o con verificadores como Verificado MX, El Sabueso de Animal Político o AFP Factual.</li>
+  </ul>
+
+  <h2 data-sec="s5" style="margin-top:10mm">Referencias</h2>
+  <ol class="referencias">
+    <li>Posadas-Durán, J. P., Gómez-Adorno, H., Sidorov, G. y Escobar, J. J. M. (2019). Detection of fake news in a new corpus for the Spanish language. <i>Journal of Intelligent &amp; Fuzzy Systems</i>, 36(5), 4869–4876.</li>
+    <li>Gómez-Adorno, H., Posadas-Durán, J. P., Bel-Enguix, G. y Porto Capetillo, C. (2021). Overview of FakeDeS at IberLEF 2021: Fake News Detection in Spanish Shared Task. <i>Procesamiento del Lenguaje Natural</i>, 67, 223–231.</li>
+    <li>Spanish Fake News Corpus. Repositorio en GitHub, licencia CC BY 4.0: github.com/jpposadas/FakeNewsCorpusSpanish</li>
+    <li>TensorFlow.js. Documentación oficial: tensorflow.org/js</li>
+    <li>Vercel. Documentación de proyectos estáticos y <code>vercel.json</code>: vercel.com/docs</li>
+  </ol>
+</section>
+
+</body>
+</html>
